@@ -21,8 +21,8 @@
         "en": "Crawl tender and win notices from Chinese province platforms, save each original page as HTML plus PDF and download every attachment, then index the run as xlsx/csv/sqlite and copy it to a NAS mount path you provide."
       },
       "install": "dsh plugin add github:zhangtao1215/dsh-bidding-archive",
-      "git": "git+https://github.com/zhangtao1215/dsh-bidding-archive.git#3e9a93c55b4c81cd0e01354f5ff07f0dc5b89c4e",
-      "version": "1.0.0",
+      "git": "git+https://github.com/zhangtao1215/dsh-bidding-archive.git#635b8503a2640472efcd4e2fe7794f7e570f7b7e",
+      "version": "1.0.1",
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJCaWRkaW5nIGFyY2hpdmUiPgogIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjE1IiBmaWxsPSIjMWQ0ZWQ4Ii8+CiAgPHBhdGggZD0iTTIxIDE1aDEzLjVMNDMgMjMuNVY0NmEyIDIgMCAwIDEtMiAySDIxYTIgMiAwIDAgMS0yLTJWMTdhMiAyIDAgMCAxIDItMnoiIGZpbGw9IiNmZmZmZmYiLz4KICA8cGF0aCBkPSJNMzQuNSAxNSA0MyAyMy41aC04LjV6IiBmaWxsPSIjYmZkYmZlIi8+CiAgPHJlY3QgeD0iMjQiIHk9IjI2IiB3aWR0aD0iMTIiIGhlaWdodD0iMi42IiByeD0iMS4zIiBmaWxsPSIjOTNjNWZkIi8+CiAgPHJlY3QgeD0iMjQiIHk9IjMyIiB3aWR0aD0iOCIgaGVpZ2h0PSIyLjYiIHJ4PSIxLjMiIGZpbGw9IiM5M2M1ZmQiLz4KICA8cGF0aCBkPSJNMzguNSAzMy41djEwLjVtMCAwLTQuNS00LjVtNC41IDQuNSA0LjUtNC41IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTMwIDQ4aDE3IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=",
       "added": "2026-12-02"
     }
