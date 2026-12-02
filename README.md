@@ -23,11 +23,6 @@ https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/index.json
 > Raw 地址必须带分支：`.../DSH_Plugins/main/...`。GitHub Raw 访问不畅时可用 jsDelivr：
 > `https://cdn.jsdelivr.net/gh/zhangtao1215/DSH_Plugins@main/<插件名>/index.json`
 
-使用可视化插件市场（dshmarket）时，在 **插件市场 → 设置 → Add catalog** 里填对应插件的 `plugins.json`：
-
-```
-https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/dsh-bidding-archive/plugins.json
-```
 
 ## 目录结构
 
@@ -35,8 +30,9 @@ https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/dsh-bidding-arch
 .
 ├── index.json                     # 汇总索引（由 scripts/aggregate.mjs 生成）
 ├── dsh-bidding-archive/
-│   ├── index.json                 # 单插件索引（版本钉在具体 commit）
-│   └── plugins.json               # dshmarket 目录格式
+│   ├── package.json               # 插件源码（整包）
+│   ├── src/ …
+│   └── index.json                 # 单插件索引（版本钉在 commit，带 path:/dsh-bidding-archive）
 └── scripts/
     └── aggregate.mjs              # 合并各插件索引
 ```
@@ -45,7 +41,7 @@ https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/dsh-bidding-arch
 
 ```sh
 # 在插件自己的仓库里生成索引，输出到本仓库的 <插件名>/ 目录
-node scripts/build-index.mjs --out-dir ../DSH_Plugins/<插件名>
+node scripts/build-index.mjs --out-dir ../DSH_Plugins/<插件名> --repo-dir <插件名>
 
 # 回到本仓库汇总
 node scripts/aggregate.mjs

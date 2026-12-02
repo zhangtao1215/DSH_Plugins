@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Bidding archive",
+    "description": "Crawl tender and win notices from Chinese province platforms, save each original page as HTML plus PDF and download every attachment, then index the run as xlsx/csv/sqlite and copy it to a NAS mount path you provide."
+  }
+}

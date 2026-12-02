@@ -1,0 +1,55 @@
+{
+  "name": "dsh-bidding-archive",
+  "version": "1.0.1",
+  "description": "DeepSeek Harness plugin: crawl province tender/win notices, archive raw HTML + PDF + attachments, index them in xlsx/csv/sqlite, and back runs up to a NAS path.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "src",
+    "locale",
+    "docs",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.1.0-rc.6 <0.3.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "bidding",
+    "tender",
+    "招标",
+    "中标",
+    "public-procurement",
+    "archive"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhangtao1215/DSH_Plugins.git",
+    "directory": "dsh-bidding-archive"
+  },
+  "homepage": "https://github.com/zhangtao1215/DSH_Plugins/tree/main/dsh-bidding-archive"
+}

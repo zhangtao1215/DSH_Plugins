@@ -1,0 +1,26 @@
+# Bundle wiring for `dsh plugin add` / Plugin Manager local or registry installs.
+# Everything here is optional: the plugin runs with no configuration at all.
+- insert:
+    - id: bidding-archive
+      name: dsh-bidding-archive
+      config:
+        # Polite delay between requests, in milliseconds.
+        requestDelayMs: 1200
+        # Single attachment size cap.
+        maxAttachmentMb: 100
+        # Where run directories are created; empty means ~/bidding-archive.
+        defaultOutDir: ''
+        # Chromium path; empty means auto-detect (Chrome, Chromium, Edge, Playwright cache).
+        chromePath: ''
+        # HTTP(S) proxy for outbound requests and Chromium, e.g. http://127.0.0.1:7897.
+        proxy: ''
+        # Optional built-in daily run. Set enabled: true to turn it on.
+        autoCrawl:
+          enabled: false
+          time: '08:30'
+          regions: ['all']
+          keyword: ''
+          pages: 1
+          maxItems: 20
+          # NAS mount path used for the automatic backup; empty disables it.
+          backupDir: ''

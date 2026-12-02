@@ -1,0 +1,772 @@
+[
+  {
+    "code": "anhui",
+    "name": "安徽",
+    "platform": "安徽省公共资源交易平台",
+    "home": "https://ggzy.ah.gov.cn/",
+    "list": {
+      "url": "https://ggzy.ah.gov.cn/jsgc/list",
+      "mode": "query",
+      "param": "currentPage",
+      "start": 1
+    },
+    "encoding": "utf-8",
+    "render": "static",
+    "detailPattern": "^https?://ggzy\\.ah\\.gov\\.cn/jsgc/newDetail$",
+    "verified": true,
+    "note": "7 个站点中最好抓的一个：纯静态 HTML，一条公告一个 <a href=\"/jsgc/newDetail?guid=...&tenderProjectType=1&bulletinNature=1\">，标题里带【地市-区县-公告类型】前缀。currentPage=2 实测内容确实变化。详情页 200 / 19437 字节。首页 200。",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 34306,
+      "samples": 3,
+      "detailStatus": "200 / 19437 字节"
+    }
+  },
+  {
+    "code": "beijing",
+    "name": "北京",
+    "platform": "北京市公共资源交易服务平台",
+    "home": "https://ggzyfw.beijing.gov.cn/",
+    "list": {
+      "url": "https://ggzyfw.beijing.gov.cn/xmcgzbgg/index.html",
+      "mode": "none",
+      "note": "index_{page}.html"
+    },
+    "encoding": "utf-8",
+    "render": "static",
+    "detailPattern": "^https?://ggzyfw\\.beijing\\.gov\\.cn/xmcgzbgg/\\d+/\\d+\\.html$",
+    "verified": true,
+    "note": "纯静态 HTML。招标公告频道 /xmcgzbgg/（等同 /xmcgzbgg/index.html）；首页即第1页，index_2.html 起为后续页（index_1.html 实测 404）。 同模板兄弟频道：/xmcgfzbgg/ 非招标公告、/xmcggzgg/ 更正、/xmcgfbgg/ 废标、/xmcgysgg/ 预审、/xmcgxqgg/ 需求。 [样本1详情实测 200 / 27688B]；分页：index_{page}.html",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 21144,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "ccgp",
+    "name": "全国（政采网）",
+    "platform": "中国政府采购网",
+    "home": "http://www.ccgp.gov.cn/",
+    "list": {
+      "url": "http://www.ccgp.gov.cn/cggg/zygg/",
+      "mode": "none",
+      "note": "index_{page}.htm（第1页为目录本身，index_1.htm=第2页）"
+    },
+    "encoding": "utf-8",
+    "render": "static",
+    "detailPattern": "^https?://www\\.ccgp\\.gov\\.cn/cggg/zygg/gkzb/\\d+/t\\d+_\\d+\\.htm$",
+    "verified": true,
+    "note": "纯静态 HTML，公告标题+详情链接直接在响应里。/cggg/zygg/ 为中央公告（公开招标、成交等），地方公告用 /cggg/dfgg/；index_1.htm 是第 2 页，实测两页 id 交集=12。 https 访问首页返回 403，用 http 正常（200）。 另有站内搜索 http://search.ccgp.gov.cn/bxsearch?searchtype=1&page_index=1（可带 kw/时间/地区参数）。 [样本1详情实测 200 / 19262B]；分页：index_{page}.htm（第1页为目录本身，index_1.htm=第2页）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 24553,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "chongqing",
+    "name": "重庆",
+    "platform": "重庆市公共资源交易网（重庆市公共资源交易中心）",
+    "home": "https://www.cqggzy.com/",
+    "list": {
+      "url": "https://www.cqggzy.com/trade/014001?categoryNum=014001001",
+      "mode": "query",
+      "param": "pageNum",
+      "start": 1
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://www\\.cqggzy\\.com/trade/detail$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://www.cqggzy.com/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew（condition.categorynum=014001001；返回 content 为二次转义 JSON）；首页 SSR，列表页为 Nuxt 客户端渲染，HTML 内嵌 __NUXT__ 数据但正文 DOM 需 JS；已有可用 Epoint 检索接口，无需浏览器。",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 268891,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "fujian",
+    "name": "福建",
+    "platform": "福建省公共资源交易电子公共服务平台",
+    "home": "https://ggzyfw.fj.gov.cn/",
+    "list": {
+      "url": "https://ggzyfw.fj.gov.cn/business/list",
+      "mode": "query",
+      "param": "pageNo",
+      "start": 1
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzyfw\\.fj\\.gov\\.cn/business/detail$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://ggzyfw.fj.gov.cn/FwPortalApi/Trade/TradeInfo（JSON）。必须带 portal-sign = lower(md5(secret+按 key 大写升序拼接的 k+v，空值剔除))，secret=B3978D054A72A7002063637CCDF6B2E5；body 需含 ts(毫秒)。响应 Data 为 AES-256-CBC/PKCS7 密文，key=EB444973714E4A40876CE66BE45D5930，iv=B5A8904209931867，base64 解码后解密才是 JSON。当前 total≈75655；另有详情接口 POST /FwPortalApi/Trade/TradeInfoDetail，body={\"cid\":<M_ID>,\"type\":\"GCJS\"}，同样签名+AES，实测可返回 BaseInfo（NOTICE_NAME/TENDER_PROJECT_CODE 等）；整站是 Vue2 SPA（首页仅 1483 字节 + <div id=app>），无静态列表，单纯 curl 页面拿不到任何标题。已按 app.js 里的实现复刻签名(portal-sign)+AES 解密，实测取到真实公告。详情为前端路由 /business/detail?name=..&cid=<M_ID>&type=GCJS，服务端一律回 SPA 壳（200 / 1483 字节）；已用详情接口 /Trade/TradeInfoDetail 验证 cid=288680 能取到对应 BaseInfo，故 cid 映射可信。旧域名 fjggzyjy.cn 已是待售域名，勿用。",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 59100,
+      "samples": 3,
+      "detailStatus": "200（SPA 壳）+ 详情接口已验证"
+    }
+  },
+  {
+    "code": "gansu",
+    "name": "甘肃",
+    "platform": "甘肃省公共资源交易网",
+    "home": "https://ggzyjy.gansu.gov.cn/",
+    "list": {
+      "url": "https://ggzyjy.gansu.gov.cn/",
+      "mode": "none",
+      "note": "未取得（全站 412）"
+    },
+    "encoding": "utf-8",
+    "render": "auto",
+    "detailPattern": "",
+    "verified": false,
+    "note": "实测不可达：全站返回 HTTP 412（瑞数动态防护）：首页/列表/JSON 接口一律 412，且首次响应下发动态 cookie，带 cookie 复访仍 412；换 UA（移动端、Baiduspider、IE8、python-requests）无效。必须真实浏览器执行 JS 才能通过，故未能取得招标公告列表页真实路径，listUrl 暂用首页并标 unverified=true。样本提取：全站 HTTP 412，curl 无法取得列表页与接口。；2026-12-03 复测：无头与有头 Chromium 均空白页，接口/首页 412（瑞数动态防护）；全站返回 HTTP 412（瑞数动态防护）：首页/列表/JSON 接口一律 412，且首次响应下发动态 cookie，带 cookie 复访仍 412；换 UA（移动端、Baiduspider、IE8、python-requests）无效。必须真实浏览器执行 JS 才能通过，故未能取得招标公告列表页真实路径，listUrl 暂用首页并标 unverified=true。样本提取：全站 HTTP 412，curl 无法取得列表页与接口。；2026-12-03 复测：无头与有头 Chromium 均空白页，接口/首页 412（瑞数动态防护）；分页：未取得（全站 412）",
+    "probe": {
+      "httpStatus": 412,
+      "bytes": 6505,
+      "samples": 0,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "guangdong",
+    "name": "广东",
+    "platform": "广东省公共资源交易平台（粤公平）",
+    "home": "https://ygp.gdzwfw.gov.cn/",
+    "list": {
+      "url": "https://ygp.gdzwfw.gov.cn/ggzy-portal/#/jygg",
+      "mode": "none",
+      "note": "hash 路由 SPA（Vue3），无服务端分页；列表数据 POST /ggzy-portal/search/v2/items（JSON body：pageNo/pageSize/type/…），但前端 api-*.js 对请求用随机 key 生成加密参数并写入自定义请求头（D1()/Tre() + 混淆头名），静态 curl 无法复现分页"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "",
+    "verified": false,
+    "note": "发现 JSON 接口：[object Object]；缺 3 条样本的原因：粤公平列表由 SPA 渲染且接口带参数签名，静态抓取拿不到公告；省内另一省级平台「广东省政府采购网」https://gdgpo.czt.gd.gov.cn/ 实测 200 但返回 557 字节的「系统正在维护中，请稍后…」提示页（/freecms/site/gd/*.html 同样 557 字节），旧域名 www.gdgpo.gov.cn 连接失败（000）。深圳（深交易）、广州（广州公共资源交易中心）为市级平台，按“优先省级统一平台”要求未采用。标记 unverified。；2026-12-03 复测：粤公平 SPA 60s 内未渲染出列表，接口需参数签名；gdgpo 仍“系统维护中”；分页：hash 路由 SPA（Vue3），无服务端分页；列表数据 POST /ggzy-portal/search/v2/items（JSON body：pageNo/pageSize/type/…），但前端 api-*.js 对请求用随机 key 生成加密参数并写入自定义请求头（D1()/Tre() + 混淆头名），静态 curl 无法复现分页",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 21933,
+      "samples": 0,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "guangxi",
+    "name": "广西",
+    "platform": "广西壮族自治区公共资源交易中心（广西公共资源交易平台）",
+    "home": "http://gxggzy.gxzf.gov.cn/",
+    "list": {
+      "url": "http://gxggzy.gxzf.gov.cn/jyfw/jyfw_gcjs/tlgc/zbgg/",
+      "mode": "none",
+      "note": "无 served 分页：列表页是 TRS 模板 + mustache，<tbody id=\"list\"></tbody> 为空，由前端 JS 填充；页面 data-current-channel-id=43195（铁路工程-招标公告），尝试 index.shtml/index_1.shtml/list.shtml 与 ?pageIndex= 参数均无效（404 或同一 101KB 外壳）"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://gxggzy\\.gxzf\\.gov\\.cn/jyfw/jyfw_gcjs/tlgc/zbgg/t\\d+\\.shtml$",
+    "verified": false,
+    "note": "列表页自身没有静态条目（tbody#list 空），未找到公开 JSON 接口：Epoint 惯用的 /rest/frontAppCustomAction/getPageInfoList(New) 在 /gxggzy、/EWB-FRONT 前缀下均 404；/irs-search-json/search 也 404（仅 /irs-search-json/site.json 可用，310KB）。上面 3 条样本取自该平台**首页**的服务端渲染区块（首页 t 链接与列表页同目录），文章 URL 均已实测 200（106KB/150KB）；不是从列表页/接口提取的，故本项标 unverified。另一可用省级平台是 http://ggzy.jgswj.gxzf.gov.cn/（广西公共资源交易平台，首页 200/500KB 全静态、含真实公告链接），其招标公告列表 http://ggzy.jgswj.gxzf.gov.cn/gxggzy/jyxx/001001/001001001/001001001001/tradeInfo.html（200/19KB）同样是 mustache 模板 + 未知接口，但分类目录很清晰：001001001001=房屋建筑招标公告、001001002001=水利、001001003001=交通、001001004001=铁路、001001005001=其他，详情为 /gxggzy/projectDetails.html?infoid=…&categorynum=…（实测 200）。；2026-12-03 复测：Chromium 直连（已绕系统代理）仍 ERR_BLOCKED_BY_CLIENT，curl 仅外壳，无公开 JSON 接口；分页：无 served 分页：列表页是 TRS 模板 + mustache，<tbody id=\"list\"></tbody> 为空，由前端 JS 填充；页面 data-current-channel-id=43195（铁路工程-招标公告），尝试 index.shtml/index_1.shtml/list.shtml 与 ?pageIndex= 参数均无效（404 或同一 101KB 外壳）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 101545,
+      "samples": 3,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "guizhou",
+    "name": "贵州",
+    "platform": "贵州省公共资源交易云（贵州省公共资源交易中心）",
+    "home": "https://ggzy.guizhou.gov.cn/",
+    "list": {
+      "url": "https://ggzy.guizhou.gov.cn/xxfw/gcjs/?gs=%E4%BA%A4%E6%98%93%E5%85%AC%E5%91%8A",
+      "mode": "none",
+      "note": "JSON 接口 pageNum/pageSize；页面用 layui laypage"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzy\\.guizhou\\.gov\\.cn/tradeInfo/detailHtml$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://ggzy.guizhou.gov.cn/tradeInfo/es/list（body: {channelId:'5904475', pageNum:1, pageSize:20, announcement:'交易公告'}）；TRS 站群，正文由 gcjs_v2.js 调 /tradeInfo/es/list；返回 list[].docTitle 与绝对地址 apiUrl。；分页：JSON 接口 pageNum/pageSize；页面用 layui laypage",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 30649,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "hainan",
+    "name": "海南",
+    "platform": "海南省公共资源交易服务平台",
+    "home": "https://ggzy.hainan.gov.cn/",
+    "list": {
+      "url": "https://ggzy.hainan.gov.cn/ggzyjy/jyxx/003001/003001002/jyxx_list.html",
+      "mode": "none",
+      "note": "服务端只回 mustache 模板，前端 POST /inteligentsearch/rest/esinteligentsearch/getFullTextDataNew 分页：pn=起始行（pageIndex*pageSize）、rn=每页条数；cnum 传 001（全站索引）有效，传 003001002 返回 0（该分类未单独建索引），需客户端按记录里的 categorynum 过滤。分类号：003001001=招标计划、003001002=招标公告、003001004=澄清变更、003001006=中标公告、003002002=采购公告"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzy\\.hainan\\.gov\\.cn/jyxx/\\d+/\\d+/\\d+/\\d+c\\d+a\\d+e\\d+a\\d+b\\d+a\\d+a\\d+e\\d+f\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：[object Object]；列表页 30KB 为 mustache 模板（含 {{{titlenew}}} 占位），数据走全文检索接口，无验证码、无登录。旧入口 https://zw.hainan.gov.cn/ggzy/ 已不可用：证书过期（curl 60）且 -k 后仍 15s 超时（curl 28），故改用 ggzy.hainan.gov.cn。详情链接为 /jyxx/<三级分类>/<YYYYMMDD>/<guid>.html（实测 200 / 25KB）。；分页：服务端只回 mustache 模板，前端 POST /inteligentsearch/rest/esinteligentsearch/getFullTextDataNew 分页：pn=起始行（pageIndex*pageSize）、rn=每页条数；cnum 传 001（全站索引）有效，传 003001002 返回 0（该分类未单独建索引），需客户端按记录里的 categorynum 过滤。分类号：003001001=招标计划、003001002=招标公告、003001004=澄清变更、003001006=中标公告、003002002=采购公告",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 30097,
+      "samples": 3,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "hebei",
+    "name": "河北",
+    "platform": "河北省招标投标公共服务平台",
+    "home": "https://szj.hebei.gov.cn/zbtbfwpt/",
+    "list": {
+      "url": "https://szj.hebei.gov.cn/zbtbfwpt/tender/xxgk/list.do?selectype=zbgg",
+      "mode": "none",
+      "note": "JSON: page={page}"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://szj\\.hebei\\.gov\\.cn/zbtbfwpt/infogk/detail\\.do$",
+    "verified": true,
+    "note": "发现 JSON 接口：https://szj.hebei.gov.cn/zbtbfwpt/tender/xxgk/zbgg.do；河北省招标投标公共服务平台（ggzy.hebei.gov.cn 已不可解析，用 szj.hebei.gov.cn 政务域名）。列表页 list.do?selectype=zbgg 的公告区由 AJAX POST /tender/xxgk/zbgg.do 填充（QueryCriteria: page/TimeStr/allDq/allHy/AllPtName/KeyStr/KeyType/captcha），返回 JSON。实测本页返回 15 条；详情页必须带 bdcodes 与 laiyuan（取自接口同名字段），缺一个即 500；selectype 可换 zbjhgg(招标计划)/bggg(变更)/pbgs(中标候选人)/zhongbgg(中标结果)/dygs/kbjl；翻多页后服务端会要求图形验证码 captcha 参数。 [样本1详情实测 200 / 47086B]；分页：JSON: page={page}",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 125098,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "heilongjiang",
+    "name": "黑龙江",
+    "platform": "黑龙江省公共资源交易网",
+    "home": "https://ggzyjyw.hlj.gov.cn/",
+    "list": {
+      "url": "https://ggzyjyw.hlj.gov.cn/jyfwdt/003002/003002001/003002001001/about2.html",
+      "mode": "none",
+      "note": "JSON: pn=(page-1)*rn，rn=页码大小"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzyjyw\\.hlj\\.gov\\.cn/jyfwdt/\\d+/\\d+/\\d+/\\d+/c\\d+b\\d+d\\d+-f\\d+-\\d+e\\d+-\\d+-\\d+a\\d+c\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：https://ggzyjyw.hlj.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew；Epoint WebBuilder（ewb-* 皮肤）模板，招标/资审公告频道 /jyfwdt/003002/003002001/003002001001/about2.html；列表页 HTML 内无公告，由 /js/aboutjy.js 调 POST /inteligentsearch/rest/esinteligentsearch/getFullTextDataNew 填充。实测 totalcount=145922；坑：wd 必须非空（传空字符串 totalcount 恒为 0），用 wd=招标 + condition.categorynum=003002001001 过滤；pn 是行偏移（=页码*rn），categorynum 取自页面 #viewGuid 的 data-value。 [样本1详情实测 200 / 54360B]；分页：JSON: pn=(page-1)*rn，rn=页码大小",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 29516,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "henan",
+    "name": "河南",
+    "platform": "河南省公共资源交易中心（河南省公共资源交易平台）",
+    "home": "http://hnsggzyjy.henan.gov.cn/",
+    "list": {
+      "url": "http://hnsggzyjy.henan.gov.cn/jyxx/transaction_notice.html?truecatenum=002001001",
+      "mode": "query",
+      "param": "truecatenum",
+      "start": 2001002
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://hnsggzyjy\\.henan\\.gov\\.cn/jyxx/\\d+/\\d+/\\d+/\\d+c\\d+ded-\\d+fc\\d+-\\d+-a\\d+b\\d+-\\d+a\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：[object Object]；站点只支持 HTTP：https://hnsggzyjy.henan.gov.cn 握手失败（curl exit 35，SSL bad ecpoint），必须用 http:// 访问。列表页 HTML 仅 10.8KB 模板，公告由接口填充；接口无登录、无验证码、无频率限制实测（连续 6 次均 200）。标题链接形如 /jyxx/002001/002001001/YYYYMMDD/<guid>.html（详情页实测 200 / 38KB）。",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 10851,
+      "samples": 3,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "hubei",
+    "name": "湖北",
+    "platform": "湖北省公共资源交易电子服务系统（湖北省公共资源交易中心）",
+    "home": "https://www.hbggzyfwpt.cn/",
+    "list": {
+      "url": "https://www.hbggzyfwpt.cn/jyxx/jsgcZbgg",
+      "mode": "query",
+      "param": "currentPage",
+      "start": 1
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://www\\.hbggzyfwpt\\.cn/jyxx/jsgcZbggDetail$",
+    "verified": true,
+    "note": "发现 JSON 接口：[object Object]；列表页 51KB 为静态外壳+JS 渲染；详情 URL 为 /jyxx/jsgcZbggDetail?guid=<guid>&isOther=false（实测 200 / 35KB）。同站综合列表 /jyxx/jsgcXmxx?currentArea=&businessTypeValue=0（200 / 186KB）为全类型混合入口，招标公告细分用 jsgcZbgg。",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 51096,
+      "samples": 3,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "hunan",
+    "name": "湖南",
+    "platform": "湖南省公共资源交易服务平台",
+    "home": "https://www.hnsggzy.com/",
+    "list": {
+      "url": "https://www.hnsggzy.com/",
+      "mode": "none",
+      "note": "SPA（Vue2 + vue-router hash 路由），列表页无静态 HTML，分页由 /tradeApi/* 接口的 pageNum/pageSize 控制；交易公告路由名未能在静态资源中确认，故列表 URL 只能登记站点入口（unverified）"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "",
+    "verified": false,
+    "note": "发现 JSON 接口：[object Object]；缺 3 条样本的原因：省级平台 hnsggzy.com 全站为前后端分离 SPA，公告列表接口 announcementManagement/queryPage 需要未公开的业务参数（trade/area/noticeType 组合均返回 total=0），静态 curl 无法取到招标公告列表。替代源也不可用：①湖南省公共资源交易中心静态站 https://ggzy.hunan.gov.cn（200/106KB，纯静态）只有新闻、信息公开、办事服务，/ggzy/jyxx/ 与 /ggzy/jyxx/index.html 均 404，无交易公告栏目；②湖南省政府采购网 http://www.ccgp-hunan.gov.cn（200/170KB）是政采云 SPA，href 只有 5 个外链，无静态列表。标记 unverified，建议后续用带浏览器的渲染器抓 hnsggzy.com。；2026-12-03 复测：交易公开 #/jygk 可渲染栏目页，但需选“工程建设→招标公告”，列表接口业务参数未公开；分页：SPA（Vue2 + vue-router hash 路由），列表页无静态 HTML，分页由 /tradeApi/* 接口的 pageNum/pageSize 控制；交易公告路由名未能在静态资源中确认，故列表 URL 只能登记站点入口（unverified）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 14880,
+      "samples": 0,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "jiangsu",
+    "name": "江苏",
+    "platform": "江苏省公共资源交易网",
+    "home": "https://jsggzy.jszwfw.gov.cn/",
+    "list": {
+      "url": "https://jsggzy.jszwfw.gov.cn/jyxx/tradeInfonew.html?type=jsgc",
+      "mode": "none",
+      "note": "列表页前端 JS 调用接口；接口分页 pn=(N-1)*rn、rn=页大小。cnum=001（交易信息），condition=[{fieldName:categorynum,isLike:true,likeType:2,equal:003001001}] 即“工程建设-招标公告/资审公告”"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://jsggzy\\.jszwfw\\.gov\\.cn/jyxx/\\d+/\\d+/\\d+/\\d+-\\d+-\\d+e\\d+-\\d+d\\d+-\\d+be\\d+b\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://jsggzy.jszwfw.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew（JSON body，无需登录；返回 records[].title / linkurl，cnum=001 时全站约 142 万条，003001001 招标公告子类当前 totalcount≈122707）；列表页本身只有 11KB 壳（无标题），数据全在该 POST 接口；接口 Content-Type: text/plain;charset=UTF-8 返回 JSON。详情页为静态 .html，路径形如 /jyxx/003001/003001001/YYYYMMDD/<guid>.html。首页 200。；分页：列表页前端 JS 调用接口；接口分页 pn=(N-1)*rn、rn=页大小。cnum=001（交易信息），condition=[{fieldName:categorynum,isLike:true,likeType:2,equal:003001001}] 即“工程建设-招标公告/资审公告”",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 11398,
+      "samples": 3,
+      "detailStatus": "200 / 117867 字节"
+    }
+  },
+  {
+    "code": "jiangxi",
+    "name": "江西",
+    "platform": "江西省公共资源交易平台",
+    "home": "https://www.jxsggzy.cn/",
+    "list": {
+      "url": "https://www.jxsggzy.cn/jyxx/trade.html?catetype=jygg",
+      "mode": "none",
+      "note": "接口分页 pn=(N-1)*rn、rn=10；catetype=jygg 时前端固定 unionCondition.equalList（002001001/002002002/002003001/… 各类招标公告），catetype=cjgs 为成交结果"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://www\\.jxsggzy\\.cn/jyxx/\\d+/\\d+/\\d+/fd\\d+a\\d+-\\d+-\\d+e\\d+-\\d+d\\d+-\\d+fafef\\d+cf\\d+ac\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://www.jxsggzy.cn/XZinterface/rest/esinteligentsearch/getFullTextDataNew（JSON，无需登录；totalcount≈89645）；列表页 9.8KB 壳 + /js/trade.js 调接口；接口返回 records[].title / linkurl。详情页静态：/jyxx/002003/002003001/YYYYMMDD/<uuid>.html。默认还带 90 天 webdate 时间窗（time 数组），插件里可自行改 BeginTime。；分页：接口分页 pn=(N-1)*rn、rn=10；catetype=jygg 时前端固定 unionCondition.equalList（002001001/002002002/002003001/… 各类招标公告），catetype=cjgs 为成交结果",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 9880,
+      "samples": 3,
+      "detailStatus": "200 / 128420 字节"
+    }
+  },
+  {
+    "code": "jilin",
+    "name": "吉林",
+    "platform": "吉林省公共资源交易中心",
+    "home": "https://www.ggzyzx.jl.gov.cn/",
+    "list": {
+      "url": "https://www.ggzyzx.jl.gov.cn/jyxx/zfcg/zbgg/",
+      "mode": "none",
+      "note": "JSON: pageNo={page}&pageSize=10"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://www\\.ggzyzx\\.jl\\.gov\\.cn/jyxx/zfcg/zbgg/\\d+/t\\d+_\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：https://haiyun.jl.gov.cn/irs/front/search；列表页静态 HTML 只有空壳（#jyUl 标签页与 #jyul 结果区都由 JS 生成）；数据走 POST https://haiyun.jl.gov.cn/irs/front/search（IRS 智能检索，JSON body，code=1892dd01822 / dataTypeId=501 / pageNo 分页）。实测 total=34128、pageCount=3413；标题含 <font color=#0066FF> 高亮标签需清洗。（接口按 dataTypeId=501 返回多频道混合结果，本页 10 条中仅 8 条属 /zfcg/zbgg/，需按 url 路径二次过滤） 检索接口跨域在 haiyun.jl.gov.cn，需带 Referer；频道过滤可传 customFilter.properties channel_id。 [样本1详情实测 200 / 68706B]；分页：JSON: pageNo={page}&pageSize=10",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 62223,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "liaoning",
+    "name": "辽宁",
+    "platform": "辽宁省公共资源交易平台",
+    "home": "https://ggzy.ln.gov.cn/",
+    "list": {
+      "url": "https://ggzy.ln.gov.cn/jyxx/",
+      "mode": "none",
+      "note": "JSONP: page={page}&perpage=10"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzy\\.ln\\.gov\\.cn/jyfb/lns/zfcg/cggg/\\d+/t\\d+_\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：https://ggzy.ln.gov.cn/was5/web/search?channelid=211892&page=1&perpage=10&searchword=%E6%8B%9B%E6%A0%87%E5%85%AC%E5%91%8A&myword=%E6%8B%9B%E6%A0%87%E5%85%AC%E5%91%8A&searchscope=doctitle&callback=cb；交易信息 /jyxx/ 页面自身只有导航（TRS 站群模板，静态页无列表），列表由 jQuery JSONP 请求 TRS WAS5 检索：GET /was5/web/search?channelid=211892&docchannel=&page=N&perpage=10&callback=?（jsonpCallback）。实测 recordnum=32996；docchannel 留空=全部交易类型，会混入药品/耗材/疫苗（153288/153289/153290）与产权交易，须加 searchword=招标公告&searchscope=doctitle 收窄；带关键词时 recordnum≈3.3万，不带时约 6万+。 [样本1详情实测 200 / 34969B]；分页：JSONP: page={page}&perpage=10",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 49334,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "national",
+    "name": "全国（公共资源）",
+    "platform": "全国公共资源交易平台",
+    "home": "http://www.ggzy.gov.cn/",
+    "list": {
+      "url": "https://www.ggzy.gov.cn/deal/dealList.html?HEADER_DEAL_TYPE=01",
+      "mode": "none",
+      "note": "JSON: PAGENUMBER={page}"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://www\\.ggzy\\.gov\\.cn/information/deal/html/a/\\d+/\\d+/\\d+/\\d+b\\d+bed\\d+a\\d+a\\d+ad\\d+f\\d+fd\\d+b\\d+d\\d+e\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：https://www.ggzy.gov.cn/information/pubTradingInfo/getTradList；交易公开列表为 Vue 渲染，页面自身无公告 HTML（detail 链接数=0）；POST /information/pubTradingInfo/getTradList 可直出 JSON（X-Pass-Token 头留空即可），DEAL_STAGE=0101 为招标/资审公告，SOURCE_TYPE=1=省平台；实测 total=1000（上限1000）、pages=50；注意：翻到较深页会返回 code=829 要求图形验证码（/information/captcha），需限速或只取前若干页；另 www.ggzy.gov.cn 首次常因 IPv6 超时，加 -4 稳定。 [样本1详情实测 200 / 5057B]；分页：JSON: PAGENUMBER={page}",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 56797,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "neimenggu",
+    "name": "内蒙古",
+    "platform": "内蒙古自治区公共资源交易网",
+    "home": "https://ggzyjy.nmg.gov.cn/",
+    "list": {
+      "url": "https://ggzyjy.nmg.gov.cn/jyxx/jyxxss/",
+      "mode": "none",
+      "note": "JSON: pageNum={page}（pageSize 可调）"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzyjy\\.nmg\\.gov\\.cn/jyxx/index_\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：https://ggzyjy.nmg.gov.cn/trssearch/openSearch/searchPublishResource；列表页 /jyxx/jyxxss/ 把结果区做成 iframe（/searchapp-iframe-zzq/#/，Vue SPA），静态 HTML 里没有公告；数据走 GET /trssearch/openSearch/searchPublishResource。实测 total=64888（noticeTypeName=招标公告 & transactionTypeName=工程建设）；注意 noticeTypeName=招标公告 的结果里仍会混入标题为“变更公告”的记录，需按标题二次过滤；详情页按 sourceDataKey 拼 /jyxx/index_24.html?id=（非工程建设为 index_39.html，盟市站另有 /msym/{站}/jyxx_xxxx/index_2xx.html?id=）。 [样本1详情实测 200 / 62895B]；分页：JSON: pageNum={page}（pageSize 可调）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 38316,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "ningxia",
+    "name": "宁夏",
+    "platform": "宁夏回族自治区公共资源交易网",
+    "home": "https://ggzyjy.fzggw.nx.gov.cn/",
+    "list": {
+      "url": "https://ggzyjy.fzggw.nx.gov.cn/dzjy/001001/001001001/001001001001/trade_infomation.html",
+      "mode": "none",
+      "note": "JSON 接口 pn=pageIndex*pageSize；列表页无 URL 翻页参数"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzyjy\\.fzggw\\.nx\\.gov\\.cn/dzjy/\\d+/\\d+/\\d+/\\d+/\\d+c\\d+f\\d+a\\d+-b\\d+-\\d+d\\d+-be\\d+d-\\d+c\\d+dc\\d+d\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://ggzyjy.fzggw.nx.gov.cn/interface_wz/rest/esinteligentsearch/getFullTextDataNew（condition.categorynum=001001001001）；原域名 www.nxggzyjy.org 已变成“审核中|Reviewing”占位页，现用 ggzyjy.fzggw.nx.gov.cn（页面 title=招标/资审公告-宁夏回族自治区公共资源交易网）；列表页名是 trade_infomation.html（拼写少 i），不是 subPage.html。；分页：JSON 接口 pn=pageIndex*pageSize；列表页无 URL 翻页参数",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 13253,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "qinghai",
+    "name": "青海",
+    "platform": "青海公共资源交易网（青海省公共资源交易中心）",
+    "home": "https://www.qhggzyjy.gov.cn/ggzy/",
+    "list": {
+      "url": "https://www.qhggzyjy.gov.cn/ggzy/jyxx/001001/001001002/transinfo_list.html",
+      "mode": "none",
+      "note": "JSON 接口 pn=pageIndex*pageSize；列表页无 URL 翻页参数"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://www\\.qhggzyjy\\.gov\\.cn/geem/jyxx/\\d+/\\d+/\\d+/eb\\d+e\\d+e\\d+-\\d+d\\d+-\\d+-\\d+-ad\\d+a\\d+b\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://www.qhggzyjy.gov.cn/inteligentsearch/rest/inteligentSearch/getFullTextData（非 es 版接口，condition.categorynum=001001002，须带 fields:'title'）；首页跳转 /ggzy/；栏目号 001001002=招标公告。接口在域名根（不是 /ggzy/ 下），走非 es 的 getFullTextData，参数要求 fields/condition。；样本提取：提取失败: JSONDecodeError Expecting value: line 1 column 1 (char 0)；分页：JSON 接口 pn=pageIndex*pageSize；列表页无 URL 翻页参数",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 20373,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "shaanxi",
+    "name": "陕西",
+    "platform": "全国公共资源交易平台（陕西省）/ 陕西省公共资源交易中心",
+    "home": "https://www.sxggzyjy.cn/",
+    "list": {
+      "url": "https://www.sxggzyjy.cn/jydt/001001/001001001/001001001001/subPage.html",
+      "mode": "none",
+      "note": "JSON 接口 pn=pageIndex*pageSize；subPage.html 无 URL 翻页参数，翻页由 JS 调接口"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://www\\.sxggzyjy\\.cn/jydt/\\d+/\\d+/\\d+/\\d+/\\d+e\\d+c\\d+de-\\d+a\\d+-\\d+d\\d+a-bbf\\d+-ee\\d+dd\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://www.sxggzyjy.cn/inteligentsearch_new/rest/esinteligentsearch/getFullTextDataNew（condition.categorynum=001001001001，需带 esdsid=1；返回 content 为二次转义 JSON）；注意接口路径是 inteligentsearch_new（不是 inteligentsearch，后者 502）；首页 title 为“全国公共资源交易平台（陕西省）”。；分页：JSON 接口 pn=pageIndex*pageSize；subPage.html 无 URL 翻页参数，翻页由 JS 调接口",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 27829,
+      "samples": 4,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "shandong",
+    "name": "山东",
+    "platform": "山东省公共资源交易中心",
+    "home": "https://ggzyjy.shandong.gov.cn/",
+    "list": {
+      "url": "https://ggzyjy.shandong.gov.cn/queryContent-jyxxgk.jspx?channelId=78",
+      "mode": "none",
+      "note": "queryContent_{N}-jyxxgk.jspx?channelId=78（N 从 2 起；第一页为 queryContent-jyxxgk.jspx?channelId=78），每页 10 条，共 1/14969 页（约 149682 条）。注意 pageNo 参数无效（返回同页内容）"
+    },
+    "encoding": "utf-8",
+    "render": "static",
+    "detailPattern": "^https?://ggzyjy\\.shandong\\.gov\\.cn/jsgczbgg/\\d+\\.jhtml$",
+    "verified": true,
+    "note": "实测三个坑：(1) 裸 http:// 首页返回 502，必须用 https://；(2) /jygg/index.jhtml、/zfcgzbgg/index.jhtml 这类栏目页是空模板（只有“标题 / 2018-07-23”占位行），真正可抓的列表是 queryContent-jyxxgk.jspx（channelId=78 建筑工程、79 政府采购、80 土地、81 矿业权、83 产权、84 药械，均已实测各返回 10 条）；(3) 详情页 /jsgczbgg/<id>.jhtml 在本机实测一律 curl(52) Empty reply from server（0 字节），列表与标题可正常解析，但详情正文当前取不到，故全部 sample 标注 unverified。；分页：queryContent_{N}-jyxxgk.jspx?channelId=78（N 从 2 起；第一页为 queryContent-jyxxgk.jspx?channelId=78），每页 10 条，共 1/14969 页（约 149682 条）。注意 pageNo 参数无效（返回同页内容）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 40534,
+      "samples": 3,
+      "detailStatus": "curl(52) Empty reply from server / 0 字节"
+    }
+  },
+  {
+    "code": "shanghai",
+    "name": "上海",
+    "platform": "上海市公共资源交易中心（上海联合产权交易所）",
+    "home": "https://www.shggzy.com/",
+    "list": {
+      "url": "https://www.shggzy.com/search/queryContents.jhtml?channelId=29",
+      "mode": "query",
+      "param": "pageNo",
+      "start": 1
+    },
+    "encoding": "utf-8",
+    "render": "static",
+    "detailPattern": "^https?://www\\.shggzy\\.com/jyxxgcgg/\\d+$",
+    "verified": true,
+    "note": "服务器端渲染，标题在 <span class=\"cs-span2\">，详情链接在 <li onclick=\"window.open('/jyxxgcgg/ID?cExt=...')\">；详情 URL 必须连同 cExt 一次性令牌一起保存（去掉 cExt 会返回 200 但 0 字节）。带 cExt 实测详情页 200 / 230465 字节。首页 200。",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 177702,
+      "samples": 3,
+      "detailStatus": "200 / 230465 字节（需带 cExt 令牌）"
+    },
+    "lastProbe": {
+      "ok": true,
+      "items": 10,
+      "checkedAt": "2026-12-02"
+    }
+  },
+  {
+    "code": "shanxi",
+    "name": "山西",
+    "platform": "山西省公共资源交易平台",
+    "home": "https://prec.sxzwfw.gov.cn/",
+    "list": {
+      "url": "https://prec.sxzwfw.gov.cn/jyxxgc/index.jhtml",
+      "mode": "none",
+      "note": "index_{page}.jhtml（index_2 起为后续页）"
+    },
+    "encoding": "utf-8",
+    "render": "static",
+    "detailPattern": "^https?://prec\\.sxzwfw\\.gov\\.cn/jyxxgczb/\\d+\\.jhtml$",
+    "verified": true,
+    "note": "山西省公共资源交易平台（prec.sxzwfw.gov.cn，JEECMS 系 .jhtml）。工程建设频道 /jyxxgc/index.jhtml 为纯静态，标题+详情链接直接在 HTML 里。 分页 index_{page}.jhtml：index.jhtml 为第1页，index_1.jhtml 实测与第1页完全相同（同一个 id 集合，是 JEECMS 的重复页，不要当作第2页），index_2.jhtml 才是第2页（与第1页 id 交集=9）。 兄弟频道：/jyxxzc/ 政府采购、/jyxx/ 全部交易信息、/jyxxcq/ 产权。 [样本1详情实测 200 / 19207B]；分页：index_{page}.jhtml（index_2 起为后续页）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 37422,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "sichuan",
+    "name": "四川",
+    "platform": "四川省公共资源交易信息网（四川省公共资源交易中心）",
+    "home": "https://ggzyjy.sc.gov.cn/",
+    "list": {
+      "url": "https://ggzyjy.sc.gov.cn/jyxx/002001/002001001/transactionInfo.html",
+      "mode": "query",
+      "param": "pageIndex",
+      "start": 1
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzyjy\\.sc\\.gov\\.cn/jyxx/\\d+/\\d+/\\d+/\\d+A\\d+D\\d+D\\d+F\\d+A\\d+DC\\d+D\\d+EBF\\d+D\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://ggzyjy.sc.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew（condition.categorynum=002001001）；列表页为模板+Mustache，正文由 /js/transactionInfo.js 调 ES 检索接口渲染；接口 cookies 无要求。子栏目深链 /jyxx/002001/002001001/transactionInfo.html 实测 200。",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 15496,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "tianjin",
+    "name": "天津",
+    "platform": "天津市公共资源交易服务平台",
+    "home": "https://ggzy.zwfwb.tj.gov.cn/",
+    "list": {
+      "url": "https://ggzy.zwfwb.tj.gov.cn/jyxxzbgg.jhtml",
+      "mode": "none",
+      "note": "JSON: pageNo={page}（每页 count=10）"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzy\\.zwfwb\\.tj\\.gov\\.cn/p\\d+/\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：https://ggzy.zwfwb.tj.gov.cn/content/pageContent；列表页为 JEECMS 模板（/r/cms/tj/...），tbody#channelListBody 初始为“加载中…”，数据走 POST /content/pageContent（JSON body，channelIds 数组）。招标公告 channelId=82322（页面隐藏域），分页 pageNo。实测 totalElements=76351；列表页静态 HTML 中无公告标题。 [样本1详情实测 200 / 21581B]；分页：JSON: pageNo={page}（每页 count=10）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 19591,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "xinjiang",
+    "name": "新疆",
+    "platform": "新疆公共资源交易网（新疆维吾尔自治区政务服务和公共资源交易中心）",
+    "home": "https://ggzy.xinjiang.gov.cn/",
+    "list": {
+      "url": "https://ggzy.xinjiang.gov.cn/xinjiangggzy_new/jyxx/001001/trade_info.html",
+      "mode": "none",
+      "note": "JSON 接口 pn=pageIndex*pageSize（列表页无 URL 翻页参数，?cnum 参数对静态 HTML 无影响）"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzy\\.xinjiang\\.gov\\.cn/jyxx/\\d+/\\d+/\\d+/\\d+b\\d+-\\d+-\\d+a-bf\\d+b-\\d+cdc\\d+d\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://ggzy.xinjiang.gov.cn/inteligentsearchnew/rest/esinteligentsearch/getFullTextDataNew（condition.categorynum=001001001）；列表页是“工程建设 001001”交易信息模板（title 占位符为“【随行易】此处是公告标题名称”），默认子栏目由 JS 置为 001001001=招标公告；正文由 /xinjiangggzy_new/js/trade_info.js 调 /inteligentsearchnew/rest/esinteligentsearch/getFullTextDataNew 渲染（注意路径多一个 new）。详情 URL 形如 /jyxx/001001/001001001/YYYYMMDD/uuid.html。；分页：JSON 接口 pn=pageIndex*pageSize（列表页无 URL 翻页参数，?cnum 参数对静态 HTML 无影响）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 33788,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "xizang",
+    "name": "西藏",
+    "platform": "西藏自治区公共资源交易平台",
+    "home": "https://ggzy.xizang.gov.cn/",
+    "list": {
+      "url": "https://ggzy.xizang.gov.cn/search/queryContents.jhtml?channelId=3541",
+      "mode": "none",
+      "note": "静态分页：/search/queryContents_{n}.jhtml?channelId=3541（n>=2，每页 10 条）"
+    },
+    "encoding": "utf-8",
+    "render": "static",
+    "detailPattern": "^https?://ggzy\\.xizang\\.gov\\.cn/jyxxgcgg/\\d+\\.jhtml$",
+    "verified": true,
+    "note": "glodon CMS 服务端渲染，条目为 <p onclick=\"window.open('URL')\"><span>标题</span></p>，无需 JS 即可正则提取；http:// 会超时，必须用 https。；分页：静态分页：/search/queryContents_{n}.jhtml?channelId=3541（n>=2，每页 10 条）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 57056,
+      "samples": 5,
+      "detailStatus": ""
+    }
+  },
+  {
+    "code": "yunnan",
+    "name": "云南",
+    "platform": "云南省公共资源交易信息网（云南省公共资源交易中心）",
+    "home": "https://ggzy.yn.gov.cn",
+    "list": {
+      "url": "https://ggzy.yn.gov.cn/#/tradeData",
+      "api": {
+        "url": "https://ggzy.yn.gov.cn/ynggfwpt-home-api/jyzyCenter/jyInfo/gcjs/getZbggList",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "Referer": "https://ggzy.yn.gov.cn/"
+        },
+        "body": {
+          "pageNum": "{page}",
+          "pageSize": "{size}"
+        },
+        "pageStart": 1,
+        "size": 20,
+        "listPath": "value.list",
+        "fields": {
+          "title": "bulletinname",
+          "date": "bulletinissuetime",
+          "id": "guid"
+        }
+      }
+    },
+    "encoding": "utf-8",
+    "render": "api",
+    "detailPattern": "",
+    "detailApi": {
+      "url": "https://ggzy.yn.gov.cn/ynggfwpt-home-api/jyzyCenter/jyInfo/gcjs/findZbggByGuid?guid={id}",
+      "rootPath": "value",
+      "contentPath": "bulletincontent",
+      "titlePath": "bulletinname",
+      "datePath": "bulletinissuetime",
+      "urlPath": "url",
+      "attachmentsPath": "fileList",
+      "fileUrlTemplate": "https://ggzy.yn.gov.cn/ynggfwpt-home-api/u/file/downloadFile?fileId={fileId}"
+    },
+    "verified": true,
+    "note": "站点对无头浏览器返回 AccessDeny（WAF），改用官方 JSON 接口：列表 getZbggList、详情 findZbggByGuid；正文、官方链接与附件取自接口，PDF 由本地生成页面渲染。",
+    "probe": {
+      "httpStatus": null,
+      "bytes": null,
+      "samples": 0
+    },
+    "lastProbe": {
+      "ok": true,
+      "items": 20,
+      "checkedAt": "2026-12-02"
+    }
+  },
+  {
+    "code": "zhejiang",
+    "name": "浙江",
+    "platform": "浙江省公共资源交易服务平台",
+    "home": "https://ggzy.zj.gov.cn/",
+    "list": {
+      "url": "https://ggzy.zj.gov.cn/jyxxgk/list.html?cate=%E5%B7%A5%E7%A8%8B%E5%BB%BA%E8%AE%BE&catenum=002001&mycatenum=002001001",
+      "mode": "none",
+      "note": "列表页由 /js/list.js 调接口渲染，URL 不变；接口分页 pn=(N-1)*rn、rn=每页条数。参数：cnum=001，condition=[{fieldName:categorynum,isLike:true,likeType:2,equal:002001001}]（mycatenum）"
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "detailPattern": "^https?://ggzy\\.zj\\.gov\\.cn/jyxxgk/\\d+/\\d+/\\d+/bdee\\d+b\\d+-\\d+dd-\\d+b\\d+-\\d+a\\d+-\\d+bbf\\d+\\.html$",
+    "verified": true,
+    "note": "发现 JSON 接口：POST https://ggzy.zj.gov.cn/inteligentsearch/rest/esinteligentsearch/getFullTextDataNew（JSON，无需登录；cnum=001 + categorynum=002001001 时 totalcount≈248954）；列表页 26KB 仅为栏目壳，无公告标题；套用与江苏同款 inteligentsearch 接口。详情页静态 HTML：/jyxxgk/002001/002001001/YYYYMMDD/<uuid>.html，实测 200 / 14308 字节。；分页：列表页由 /js/list.js 调接口渲染，URL 不变；接口分页 pn=(N-1)*rn、rn=每页条数。参数：cnum=001，condition=[{fieldName:categorynum,isLike:true,likeType:2,equal:002001001}]（mycatenum）",
+    "probe": {
+      "httpStatus": 200,
+      "bytes": 26951,
+      "samples": 3,
+      "detailStatus": "200 / 14308 字节"
+    }
+  }
+]
