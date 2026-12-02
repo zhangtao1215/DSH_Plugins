@@ -31,9 +31,10 @@
       },
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJCaWRkaW5nIGFyY2hpdmUiPgogIDxyZWN0IHg9IjMiIHk9IjMiIHdpZHRoPSI1OCIgaGVpZ2h0PSI1OCIgcng9IjE1IiBmaWxsPSIjMWQ0ZWQ4Ii8+CiAgPHBhdGggZD0iTTIxIDE1aDEzLjVMNDMgMjMuNVY0NmEyIDIgMCAwIDEtMiAySDIxYTIgMiAwIDAgMS0yLTJWMTdhMiAyIDAgMCAxIDItMnoiIGZpbGw9IiNmZmZmZmYiLz4KICA8cGF0aCBkPSJNMzQuNSAxNSA0MyAyMy41aC04LjV6IiBmaWxsPSIjYmZkYmZlIi8+CiAgPHJlY3QgeD0iMjQiIHk9IjI2IiB3aWR0aD0iMTIiIGhlaWdodD0iMi42IiByeD0iMS4zIiBmaWxsPSIjOTNjNWZkIi8+CiAgPHJlY3QgeD0iMjQiIHk9IjMyIiB3aWR0aD0iOCIgaGVpZ2h0PSIyLjYiIHJ4PSIxLjMiIGZpbGw9IiM5M2M1ZmQiLz4KICA8cGF0aCBkPSJNMzguNSAzMy41djEwLjVtMCAwLTQuNS00LjVtNC41IDQuNSA0LjUtNC41IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTMwIDQ4aDE3IiBmaWxsPSJub25lIiBzdHJva2U9IiMxZDRlZDgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=",
       "author": "zhangtao1215",
-      "homepage": "https://github.com/zhangtao1215/dsh-bidding-archive",
+      "homepage": "https://github.com/zhangtao1215/DSH_Plugins/tree/main/dsh-bidding-archive",
       "repository": {
-        "url": "https://github.com/zhangtao1215/dsh-bidding-archive"
+        "url": "https://github.com/zhangtao1215/DSH_Plugins",
+        "directory": "dsh-bidding-archive"
       },
       "metadata": {
         "category": "bidding",
@@ -52,11 +53,12 @@
       "versions": [
         {
           "version": "1.0.1",
-          "publishTimestamp": 1796229044,
+          "publishTimestamp": 1796229840,
           "source": {
             "type": "git",
-            "url": "https://github.com/zhangtao1215/dsh-bidding-archive",
-            "commit": "635b8503a2640472efcd4e2fe7794f7e570f7b7e"
+            "url": "https://github.com/zhangtao1215/DSH_Plugins",
+            "commit": "638784dc5b9925377746014fd16ae59a786827b5",
+            "path": "dsh-bidding-archive"
           },
           "engines": {
             "dsh": ">=0.1.0-rc.6"
