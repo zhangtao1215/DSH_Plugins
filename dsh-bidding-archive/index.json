@@ -51,12 +51,12 @@
       },
       "versions": [
         {
-          "version": "1.0.0",
-          "publishTimestamp": 1796228123,
+          "version": "1.0.1",
+          "publishTimestamp": 1796229044,
           "source": {
             "type": "git",
             "url": "https://github.com/zhangtao1215/dsh-bidding-archive",
-            "commit": "3e9a93c55b4c81cd0e01354f5ff07f0dc5b89c4e"
+            "commit": "635b8503a2640472efcd4e2fe7794f7e570f7b7e"
           },
           "engines": {
             "dsh": ">=0.1.0-rc.6"
