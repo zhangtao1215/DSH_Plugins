@@ -6,7 +6,7 @@ import { Browser, gotoWithRetry, withBrowserLock } from './browser.js'
 import { archiveItem } from './archive.js'
 import { fetchApiItems } from './api.js'
 import { fetchPage } from './http.js'
-import { extractListItems, isAwardTitle, listUrlFor, rowsFromBrowser } from './list.js'
+import { extractListItems, isAwardTitle, listUrlFor, matchesTopic, rowsFromBrowser } from './list.js'
 import { extractLinks } from './html.js'
 import { absoluteUrl } from './util.js'
 import { openIndex, writeCsv, COLUMNS, HEADERS } from './db.js'
@@ -268,6 +268,7 @@ export async function crawl(options = {}) {
           const scope = options.scope || 'award'
           if (scope === 'award' && !trustedAward && !isAwardTitle(enriched.title)) continue
           if (scope === 'tender' && isAwardTitle(enriched.title)) continue
+          if (!matchesTopic(enriched.title, options.topic ?? 'ct')) continue
           siteItems.push(enriched)
           stats.itemsFound += 1
           if (siteItems.length >= maxItems) break
@@ -483,6 +484,7 @@ export async function probe(options = {}) {
           }
           if (!trustedAward) items = items.filter((item) => isAwardTitle(item.title))
         }
+        items = items.filter((item) => matchesTopic(item.title, options.topic ?? 'ct'))
         entry.items = items.length
         entry.ok = items.length > 0
         entry.sample = items.slice(0, 3).map((item) => ({ title: item.title.slice(0, 60), url: item.url, date: item.publishDate }))
