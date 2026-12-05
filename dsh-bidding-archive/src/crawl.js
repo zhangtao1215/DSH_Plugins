@@ -100,19 +100,32 @@ async function waitForNoticeAnchors(page, timeoutMs) {
   return anchors
 }
 
+function expandTimePlaceholders(url, options) {
+  if (!url || (!url.includes('{since}') && !url.includes('{until}'))) return url
+  const fmt = (date) => date.toISOString().slice(0, 10)
+  const until = options.until || fmt(new Date())
+  const since = options.since || fmt(new Date(Date.now() - 90 * 86400000))
+  return url.replace(/\{since\}/g, since).replace(/\{until\}/g, until)
+}
+
 async function fetchListPage(site, url, options, browser, pageIndex = 0) {
+  url = expandTimePlaceholders(url, options)
   if (site.list?.api?.url) {
     const items = await fetchApiItems(site, pageIndex, options)
     return { items, anchors: null, status: 200, charset: 'utf-8', viaBrowser: false, viaApi: true }
   }
   if (site.render === 'js' && browser) {
-    const page = await browser.acquirePage()
-    await gotoWithRetry(page, url, { timeoutMs: options.navTimeoutMs ?? 30000 }, options.navAttempts ?? 2)
-    // SPA lists paint their rows after the first load event; wait for a real
-    // notice instead of trusting a fixed delay.
-    const anchors = await waitForNoticeAnchors(page, options.listWaitMs ?? 9000)
-    const html = await page.html()
-    return { html, anchors, status: 200, charset: 'utf-8', viaBrowser: true }
+    const page = site.freshPage ? await browser.newPage() : await browser.acquirePage()
+    try {
+      await gotoWithRetry(page, url, { timeoutMs: options.navTimeoutMs ?? 30000 }, options.navAttempts ?? 2)
+      // SPA lists paint their rows after the first load event; wait for a real
+      // notice instead of trusting a fixed delay.
+      const anchors = await waitForNoticeAnchors(page, options.listWaitMs ?? 9000)
+      const html = await page.html()
+      return { html, anchors, status: 200, charset: 'utf-8', viaBrowser: true }
+    } finally {
+      if (site.freshPage) await page.close().catch(() => {})
+    }
   }
   const response = await fetchPage(url, {
     timeoutMs: options.timeoutMs ?? 20000,
