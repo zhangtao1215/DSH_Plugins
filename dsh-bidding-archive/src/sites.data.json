@@ -51,8 +51,10 @@
     "home": "http://www.ccgp.gov.cn/",
     "list": {
       "url": "http://www.ccgp.gov.cn/cggg/zygg/",
-      "mode": "none",
-      "note": "index_{page}.htm（第1页为目录本身，index_1.htm=第2页）"
+      "mode": "path",
+      "template": "http://www.ccgp.gov.cn/cggg/zygg/index_{page}.htm",
+      "start": 2,
+      "step": 1
     },
     "encoding": "utf-8",
     "render": "static",
