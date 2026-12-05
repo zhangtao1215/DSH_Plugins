@@ -8,6 +8,19 @@ export const NOTICE_WORDS = /(招标|采购|中标|成交|比选|询价|谈判|�
 const AWARD_TITLE = /(中标|成交|中选|定标|结果公告|结果公示|候选人|出让结果|竞价结果|成交公示)/
 const NON_AWARD_TITLE = /(招标公告|采购公告|招标文件|资格预审|变更公告|澄清|更正|终止公告|废标|流标)/
 
+// Topic presets: `ct` means medical CT (computed tomography) equipment notices.
+const TOPIC_PRESETS = {
+  ct: /(CT|计算机断层|断层扫描|体层摄影|X射线计算机|X线计算机|电子计算机断层|CT机|CT设备)/i,
+}
+
+export function matchesTopic(title, topic) {
+  if (!topic || topic === 'none') return true
+  const preset = TOPIC_PRESETS[String(topic).toLowerCase()]
+  const text = String(title || '')
+  if (preset) return preset.test(text)
+  return text.toLowerCase().includes(String(topic).toLowerCase())
+}
+
 export function isAwardTitle(title) {
   const text = String(title || '')
   return AWARD_TITLE.test(text) && !NON_AWARD_TITLE.test(text)
