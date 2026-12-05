@@ -38,6 +38,9 @@ export function listUrlFor(site, pageIndex) {
     const url = list.api.url.replace('{page}', String((list.api.start ?? 1) + pageIndex * (list.api.step ?? 1)))
     return url
   }
+  if (list.url && list.url.includes('{page}')) {
+    return list.url.replace('{page}', String((list.start ?? 1) + pageIndex * (list.step ?? 1)))
+  }
   if (pageIndex === 0) return list.url || site.home
   const mode = list.mode || 'none'
   if (mode === 'path' && list.template) {
