@@ -114,8 +114,9 @@ export function apply(ctx, config) {
       ctx.tools.register(defineTool({
         name: 'bidding_crawl',
         description:
-          'Crawl tender/win notices from province platforms and archive each notice: raw HTML, a single-page PDF, '
-          + 'every attachment, plus xlsx/csv/sqlite tables and manifest.json under a new run directory. '
+          'Crawl **award notices** (中标/成交/结果公示) from province platforms and archive each notice: raw HTML, '
+          + 'a single-page PDF, every attachment, plus xlsx/csv/sqlite tables and manifest.json under a new run directory. '
+          + 'By default only award-related notices are kept (scope="award"); award channels are used where configured. '
           + 'Optionally copies the finished run to a NAS path that must already be mounted locally. '
           + 'Long runs: pass background=true and poll bidding_job.',
         parameters: {
@@ -125,6 +126,11 @@ export function apply(ctx, config) {
             description: "Region codes such as ['guangdong','zhejiang'], Chinese names, or ['all'] for every configured site. Defaults to ['all'].",
           },
           keyword: { type: 'string', description: 'Keep notices whose title contains every space-separated word, e.g. "污水处理 运维".' },
+          scope: {
+            type: 'string',
+            enum: ['award', 'tender', 'all'],
+            description: 'award (default): only 中标/成交/结果/候选人 notices; tender: only tender notices; all: no type filter.',
+          },
           since: { type: 'string', description: 'Earliest publish date YYYY-MM-DD; notices without a parsed date are kept.' },
           until: { type: 'string', description: 'Latest publish date YYYY-MM-DD.' },
           pages: { type: 'integer', description: 'List pages to read per region (1-20, default 1).' },
@@ -191,6 +197,7 @@ export function apply(ctx, config) {
           const options = {
             regions: args.regions?.length ? args.regions : ['all'],
             keyword: args.keyword || '',
+            scope: args.scope || 'award',
             since: args.since || '',
             until: args.until || '',
             pages: args.pages ?? 1,
@@ -406,10 +413,11 @@ export function apply(ctx, config) {
       ctx.tools.register(defineTool({
         name: 'bidding_probe',
         description:
-          'Probe configured sites without archiving: fetch each list page, report how many notices parse, and show samples. '
+          'Probe configured sites without archiving: fetch each list page, report how many AWARD notices parse, and show samples. '
           + 'Use it to confirm coverage before a long crawl or after a site redesign.',
         parameters: {
           regions: { type: 'array', items: { type: 'string' }, description: "Region codes or ['all'] (default)." },
+          scope: { type: 'string', enum: ['award', 'tender', 'all'], description: 'Type filter used when counting; defaults to award.' },
         },
         output: {
           schema: {
@@ -433,6 +441,7 @@ export function apply(ctx, config) {
         async execute(args) {
           return probe({
             regions: args.regions?.length ? args.regions : ['all'],
+            scope: args.scope || 'award',
             chromePath: settings.chromePath,
             proxy: settings.proxy,
             requestDelayMs: settings.requestDelayMs,
@@ -462,6 +471,7 @@ export function apply(ctx, config) {
             const result = await crawl({
               regions: auto.regions?.length ? auto.regions : ['all'],
               keyword: auto.keyword || '',
+              scope: auto.scope || 'award',
               pages: auto.pages ?? 1,
               maxItems: auto.maxItems ?? 20,
               outDir: auto.outDir || outRootDefault,

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Bidding archive",
-    "description": "Crawl tender and win notices from Chinese province platforms, save each original page as HTML plus PDF and download every attachment, then index the run as xlsx/csv/sqlite and copy it to a NAS mount path you provide."
+    "description": "Award-only crawler: collects 中标/成交/结果 notices from Chinese province platforms, archives raw HTML/PDF and attachments, indexes them as xlsx/csv/sqlite, and backs runs up to a NAS path."
   }
 }

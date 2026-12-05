@@ -6,7 +6,9 @@ import { Browser, gotoWithRetry, withBrowserLock } from './browser.js'
 import { archiveItem } from './archive.js'
 import { fetchApiItems } from './api.js'
 import { fetchPage } from './http.js'
-import { extractListItems, listUrlFor, rowsFromBrowser } from './list.js'
+import { extractListItems, isAwardTitle, listUrlFor, rowsFromBrowser } from './list.js'
+import { extractLinks } from './html.js'
+import { absoluteUrl } from './util.js'
 import { openIndex, writeCsv, COLUMNS, HEADERS } from './db.js'
 import { buildXlsx } from './xlsx.js'
 import { ensureDir, localStamp, parseDate, sleep, shortId, fmtBytes } from './util.js'
@@ -50,6 +52,37 @@ async function withBrowser(options, fn) {
       await browser.close().catch(() => {})
     }
   })
+}
+
+/** Find a "中标/结果/成交" channel link in a list page's navigation. */
+function discoverAwardUrl(pageData, baseUrl, site) {
+  const links = pageData.anchors
+    ? pageData.anchors.map((anchor) => ({ href: anchor.href, text: anchor.text }))
+    : extractLinks(pageData.html || '', baseUrl)
+  const base = new URL(baseUrl)
+  for (const link of links) {
+    const text = String(link.text || '').replace(/\s+/g, '')
+    if (!text || text.length > 24) continue
+    if (!/(中标|成交|结果公示|结果公告)/.test(text)) continue
+    const abs = absoluteUrl(link.href, baseUrl)
+    if (!abs || !/^https?:/i.test(abs)) continue
+    let parsed
+    try {
+      parsed = new URL(abs)
+    } catch {
+      continue
+    }
+    if (parsed.host !== base.host) continue
+    if (site.detailPattern) {
+      try {
+        if (new RegExp(site.detailPattern, 'i').test(abs.split('?')[0])) continue
+      } catch {
+        /* ignore a bad pattern */
+      }
+    }
+    return abs
+  }
+  return ''
 }
 
 /** Poll the rendered page until notice-like anchors appear (SPA lists). */
@@ -156,6 +189,7 @@ export async function crawl(options = {}) {
         render: site.render || 'auto', found: 0, error: '',
       }
       const siteItems = []
+      let trustedAward = site.noticeKind === 'award'
       for (let page = 0; page < pagesPerSite; page += 1) {
         const url = listUrlFor(site, page) || site.list?.url || site.home
         if (!url && !site.list?.api) break
@@ -185,6 +219,28 @@ export async function crawl(options = {}) {
             pageData.viaBrowser = true
           }
         }
+        if ((options.scope || 'award') === 'award' && page === 0 && !trustedAward) {
+          const awardUrl = discoverAwardUrl(pageData, url, site)
+          if (awardUrl && awardUrl !== url) {
+            try {
+              const awardData = await fetchListPage(site, awardUrl, options, browser, 0)
+              const awardItems = awardData.viaApi
+                ? awardData.items
+                : awardData.anchors
+                  ? rowsFromBrowser(awardData.anchors, site, awardUrl)
+                  : extractListItems(awardData.html || '', site, awardUrl)
+              if (awardItems.length) {
+                items = awardItems
+                trustedAward = true
+                siteReport.awardChannel = awardUrl
+                report({ phase: 'award-channel', site: site.name, url: awardUrl, found: awardItems.length })
+              }
+            } catch {
+              /* keep the original list */
+            }
+          }
+        }
+
         if (!items.length) {
           if (page === 0 && !siteReport.error) siteReport.error = pageData.error || '列表页未解析出公告（可能需登录/验证码或结构变更）'
           break
@@ -209,6 +265,9 @@ export async function crawl(options = {}) {
             detailSpec: site.detailApi,
           }
           if (!filterItem(enriched, options)) continue
+          const scope = options.scope || 'award'
+          if (scope === 'award' && !trustedAward && !isAwardTitle(enriched.title)) continue
+          if (scope === 'tender' && isAwardTitle(enriched.title)) continue
           siteItems.push(enriched)
           stats.itemsFound += 1
           if (siteItems.length >= maxItems) break
@@ -400,6 +459,29 @@ export async function probe(options = {}) {
         if (!items.length && !pageData.viaApi && browser && !pageData.viaBrowser) {
           const retry = await fetchListPage({ ...site, render: 'js' }, url, options, browser)
           if (retry.anchors) items = rowsFromBrowser(retry.anchors, site, url)
+        }
+        const scope = options.scope || 'award'
+        let trustedAward = site.noticeKind === 'award'
+        if (scope === 'award' && !trustedAward) {
+          const awardUrl = discoverAwardUrl(pageData, url, site)
+          if (awardUrl && awardUrl !== url) {
+            try {
+              const awardData = await fetchListPage(site, awardUrl, options, browser, 0)
+              const awardItems = awardData.viaApi
+                ? awardData.items
+                : awardData.anchors
+                  ? rowsFromBrowser(awardData.anchors, site, awardUrl)
+                  : extractListItems(awardData.html || '', site, awardUrl)
+              if (awardItems.length) {
+                items = awardItems
+                trustedAward = true
+                entry.awardChannel = awardUrl
+              }
+            } catch {
+              /* keep the original list */
+            }
+          }
+          if (!trustedAward) items = items.filter((item) => isAwardTitle(item.title))
         }
         entry.items = items.length
         entry.ok = items.length > 0

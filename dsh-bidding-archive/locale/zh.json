@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "招投标存档",
-    "description": "从各省公共资源交易/招标平台采集招标与中标公告，把原文保存为 HTML 与 PDF、附件原样下载，按项目归档并用 xlsx/csv/sqlite 建索引，最后备份到你指定的 NAS 路径。"
+    "description": "只采集中标（成交/结果/候选人）类公告：从各省公共资源交易平台抓取中标结果，保存原文 HTML/PDF 与附件，并用 xlsx/csv/sqlite 建索引、备份到 NAS。"
   }
 }
