@@ -1,6 +1,6 @@
 {
   "name": "dsh-bidding-archive",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "DeepSeek Harness plugin: crawl province tender/win notices, archive raw HTML + PDF + attachments, index them in xlsx/csv/sqlite, and back runs up to a NAS path.",
   "type": "module",
   "main": "index.js",
