@@ -228,7 +228,7 @@
     "platform": "河北省招标投标公共服务平台",
     "home": "https://szj.hebei.gov.cn/zbtbfwpt/",
     "list": {
-      "url": "https://szj.hebei.gov.cn/zbtbfwpt/tender/xxgk/list.do?selectype=zbgg",
+      "url": "https://szj.hebei.gov.cn/zbtbfwpt/tender/xxgk/list.do?selectype=zhongbgg",
       "mode": "none",
       "note": "JSON: page={page}"
     },
@@ -236,13 +236,14 @@
     "render": "js",
     "detailPattern": "^https?://szj\\.hebei\\.gov\\.cn/zbtbfwpt/infogk/detail\\.do$",
     "verified": true,
-    "note": "发现 JSON 接口：https://szj.hebei.gov.cn/zbtbfwpt/tender/xxgk/zbgg.do；河北省招标投标公共服务平台（ggzy.hebei.gov.cn 已不可解析，用 szj.hebei.gov.cn 政务域名）。列表页 list.do?selectype=zbgg 的公告区由 AJAX POST /tender/xxgk/zbgg.do 填充（QueryCriteria: page/TimeStr/allDq/allHy/AllPtName/KeyStr/KeyType/captcha），返回 JSON。实测本页返回 15 条；详情页必须带 bdcodes 与 laiyuan（取自接口同名字段），缺一个即 500；selectype 可换 zbjhgg(招标计划)/bggg(变更)/pbgs(中标候选人)/zhongbgg(中标结果)/dygs/kbjl；翻多页后服务端会要求图形验证码 captcha 参数。 [样本1详情实测 200 / 47086B]；分页：JSON: page={page}",
+    "note": "发现 JSON 接口：https://szj.hebei.gov.cn/zbtbfwpt/tender/xxgk/zbgg.do；河北省招标投标公共服务平台（ggzy.hebei.gov.cn 已不可解析，用 szj.hebei.gov.cn 政务域名）。列表页 list.do?selectype=zbgg 的公告区由 AJAX POST /tender/xxgk/zbgg.do 填充（QueryCriteria: page/TimeStr/allDq/allHy/AllPtName/KeyStr/KeyType/captcha），返回 JSON。实测本页返回 15 条；详情页必须带 bdcodes 与 laiyuan（取自接口同名字段），缺一个即 500；selectype 可换 zbjhgg(招标计划)/bggg(变更)/pbgs(中标候选人)/zhongbgg(中标结果)/dygs/kbjl；翻多页后服务端会要求图形验证码 captcha 参数。 [样本1详情实测 200 / 47086B]；分页：JSON: page={page}；已切换到 selectype=zhongbgg（中标公告）",
     "probe": {
       "httpStatus": 200,
       "bytes": 125098,
       "samples": 5,
       "detailStatus": ""
-    }
+    },
+    "noticeKind": "award"
   },
   {
     "code": "heilongjiang",
@@ -560,16 +561,16 @@
     "platform": "上海市公共资源交易中心（上海联合产权交易所）",
     "home": "https://www.shggzy.com/",
     "list": {
-      "url": "https://www.shggzy.com/search/queryContents.jhtml?channelId=29",
+      "url": "https://www.shggzy.com/search/queryContents.jhtml?channelId=33",
       "mode": "query",
       "param": "pageNo",
       "start": 1
     },
     "encoding": "utf-8",
     "render": "static",
-    "detailPattern": "^https?://www\\.shggzy\\.com/jyxxgcgg/\\d+$",
+    "detailPattern": "^https?://www\\.shggzy\\.com/jyxxgc(gg|gs)/\\d+$",
     "verified": true,
-    "note": "服务器端渲染，标题在 <span class=\"cs-span2\">，详情链接在 <li onclick=\"window.open('/jyxxgcgg/ID?cExt=...')\">；详情 URL 必须连同 cExt 一次性令牌一起保存（去掉 cExt 会返回 200 但 0 字节）。带 cExt 实测详情页 200 / 230465 字节。首页 200。",
+    "note": "服务器端渲染，标题在 <span class=\"cs-span2\">，详情链接在 <li onclick=\"window.open('/jyxxgcgg/ID?cExt=...')\">；详情 URL 必须连同 cExt 一次性令牌一起保存（去掉 cExt 会返回 200 但 0 字节）。带 cExt 实测详情页 200 / 230465 字节。首页 200。；已切换到 channelId=33（中标结果公示）",
     "probe": {
       "httpStatus": 200,
       "bytes": 177702,
@@ -580,7 +581,8 @@
       "ok": true,
       "items": 10,
       "checkedAt": "2026-12-02"
-    }
+    },
+    "noticeKind": "award"
   },
   {
     "code": "shanxi",
@@ -701,7 +703,7 @@
     "list": {
       "url": "https://ggzy.yn.gov.cn/#/tradeData",
       "api": {
-        "url": "https://ggzy.yn.gov.cn/ynggfwpt-home-api/jyzyCenter/jyInfo/gcjs/getZbggList",
+        "url": "https://ggzy.yn.gov.cn/ynggfwpt-home-api/jyzyCenter/jyInfo/gcjs/getZbJgGgList",
         "method": "POST",
         "headers": {
           "Content-Type": "application/json",
@@ -725,7 +727,7 @@
     "render": "api",
     "detailPattern": "",
     "detailApi": {
-      "url": "https://ggzy.yn.gov.cn/ynggfwpt-home-api/jyzyCenter/jyInfo/gcjs/findZbggByGuid?guid={id}",
+      "url": "https://ggzy.yn.gov.cn/ynggfwpt-home-api/jyzyCenter/jyInfo/gcjs/findZbJgGgByGuid?guid={id}",
       "rootPath": "value",
       "contentPath": "bulletincontent",
       "titlePath": "bulletinname",
@@ -735,7 +737,7 @@
       "fileUrlTemplate": "https://ggzy.yn.gov.cn/ynggfwpt-home-api/u/file/downloadFile?fileId={fileId}"
     },
     "verified": true,
-    "note": "站点对无头浏览器返回 AccessDeny（WAF），改用官方 JSON 接口：列表 getZbggList、详情 findZbggByGuid；正文、官方链接与附件取自接口，PDF 由本地生成页面渲染。",
+    "note": "站点对无头浏览器返回 AccessDeny（WAF），改用官方 JSON 接口：列表 getZbggList、详情 findZbggByGuid；正文、官方链接与附件取自接口，PDF 由本地生成页面渲染。；已切换到中标结果接口 getZbJgGgList / findZbJgGgByGuid",
     "probe": {
       "httpStatus": null,
       "bytes": null,
@@ -745,7 +747,8 @@
       "ok": true,
       "items": 20,
       "checkedAt": "2026-12-02"
-    }
+    },
+    "noticeKind": "award"
   },
   {
     "code": "zhejiang",
