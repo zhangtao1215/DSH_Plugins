@@ -1,6 +1,6 @@
 # 招投标存档（dsh-bidding-archive）
 
-DeepSeek Harness 插件：从全国及各省公共资源交易平台采集**中标类公告**（中标结果、中标候选人、成交/结果公示），把每一条公告的**原始网页、PDF、附件**完整存档，生成 **xlsx / csv / sqlite** 三份明细表，并可一键备份到你指定的 NAS 路径。默认只采中标类，可用 `scope` 切换。
+DeepSeek Harness 插件：从全国及各省公共资源交易平台采集**中标类公告**（中标结果、中标候选人、成交/结果公示），把每一条公告的**原始网页、PDF、附件**完整存档，生成 **xlsx / csv / sqlite** 三份明细表，并可一键备份到你指定的 NAS 路径。默认只采中标类，并只保留 **CT（计算机断层扫描/体层摄影）主题**，可用 `scope` / `topic` 切换。
 
 - 采集：列表页 → 详情页 → 原文 HTML + 单页 PDF + 全部附件（doc/pdf/xls/zip/ofd…）
 - 索引：`records.xlsx`、`records.csv`、`archive.db`（sqlite，可按关键词/地区/日期检索）
@@ -58,7 +58,8 @@ dsh plugin add "git+https://github.com/zhangtao1215/DSH_Plugins.git#<commit>&pat
 
 - 已配置中标频道：全国平台（标题过滤）、上海（`channelId=33` 中标结果）、河北（`selectype=zhongbgg`）、云南（`getZbJgGgList` 接口）、北京（自动发现中标结果栏目）。
 - 其余站点会从列表页导航里自动发现“中标/成交/结果”栏目；找不到时按标题过滤（`中标|成交|结果|候选人`），可能为 0 条。
-- 传 `scope: "tender"` 只看招标，`scope: "all"` 不过滤。
+- 主题过滤 `topic: "ct"`（默认）：标题需含 `CT / 计算机断层 / 断层扫描 / 体层摄影 / X射线计算机 / X线计算机`；`topic: "none"` 关闭，其他值按字面匹配。
+- 传 `scope: "tender"` 只看招标，`scope: "all"` 不做类型过滤。
 
 ## 工具
 
