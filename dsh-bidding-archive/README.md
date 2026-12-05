@@ -1,6 +1,6 @@
 # 招投标存档（dsh-bidding-archive）
 
-DeepSeek Harness 插件：从全国及各省公共资源交易/招标平台采集**招标公告**与**中标（成交）公告**，把每一条公告的**原始网页、PDF、附件**完整存档，生成 **xlsx / csv / sqlite** 三份明细表，并可一键备份到你指定的 NAS 路径。
+DeepSeek Harness 插件：从全国及各省公共资源交易平台采集**中标类公告**（中标结果、中标候选人、成交/结果公示），把每一条公告的**原始网页、PDF、附件**完整存档，生成 **xlsx / csv / sqlite** 三份明细表，并可一键备份到你指定的 NAS 路径。默认只采中标类，可用 `scope` 切换。
 
 - 采集：列表页 → 详情页 → 原文 HTML + 单页 PDF + 全部附件（doc/pdf/xls/zip/ofd…）
 - 索引：`records.xlsx`、`records.csv`、`archive.db`（sqlite，可按关键词/地区/日期检索）
@@ -52,13 +52,21 @@ dsh plugin add "git+https://github.com/zhangtao1215/DSH_Plugins.git#<commit>&pat
 > 用 bidding_probe 看一下全国和广东能不能抓到数据
 > 用 bidding_crawl 抓广东最近三页的“污水处理”招标和中标公告，附件都下载，存到 /mnt/nas/招标存档
 
+## 采集范围
+
+默认 `scope: "award"`，**只保留中标类公告**：
+
+- 已配置中标频道：全国平台（标题过滤）、上海（`channelId=33` 中标结果）、河北（`selectype=zhongbgg`）、云南（`getZbJgGgList` 接口）、北京（自动发现中标结果栏目）。
+- 其余站点会从列表页导航里自动发现“中标/成交/结果”栏目；找不到时按标题过滤（`中标|成交|结果|候选人`），可能为 0 条。
+- 传 `scope: "tender"` 只看招标，`scope: "all"` 不过滤。
+
 ## 工具
 
 | 工具 | 作用 |
 | --- | --- |
 | `bidding_sites` | 列出已配置的省份/平台、列表页 URL、渲染方式与验证状态 |
-| `bidding_probe` | 只探测列表页，报告每个站点能解析出多少条公告（做覆盖自检） |
-| `bidding_crawl` | 正式采集：列表 → 详情 → HTML/PDF/附件/三表；支持 `background` 后台任务 |
+| `bidding_probe` | 只探测列表页，报告每个站点能解析出多少条**中标类**公告（做覆盖自检） |
+| `bidding_crawl` | 正式采集（默认中标类）：列表 → 详情 → HTML/PDF/附件/三表；支持 `scope` 与 `background` |
 | `bidding_job` | 查看/列出/取消后台采集任务 |
 | `bidding_backup` | 把一次运行目录复制到 NAS 挂载点并校验 |
 | `bidding_query` | 在已归档运行的 sqlite 索引里按关键词/地区/日期检索 |
