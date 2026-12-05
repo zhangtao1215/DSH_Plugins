@@ -56,7 +56,8 @@ dsh plugin add "git+https://github.com/zhangtao1215/DSH_Plugins.git#<commit>&pat
 
 默认 `scope: "award"`，**只保留中标类公告**：
 
-- 已配置中标频道：全国平台（标题过滤）、上海（`channelId=33` 中标结果）、河北（`selectype=zhongbgg`）、云南（`getZbJgGgList` 接口）、北京（自动发现中标结果栏目）。
+- 已配置 CT 中标源：**中国政府采购网 `kw=CT` 搜索**（`ccgp-ct`，每页 20 条，直接是 CT 中标/成交公告）。
+- 其他中标频道：上海（`channelId=33`）、河北（`selectype=zhongbgg`）、云南（`getZbJgGgList` 接口）、北京（自动发现）。
 - 其余站点会从列表页导航里自动发现“中标/成交/结果”栏目；找不到时按标题过滤（`中标|成交|结果|候选人`），可能为 0 条。
 - 主题过滤 `topic: "ct"`（默认）：标题需含 `CT / 计算机断层 / 断层扫描 / 体层摄影 / X射线计算机 / X线计算机`；`topic: "none"` 关闭，其他值按字面匹配。
 - 传 `scope: "tender"` 只看招标，`scope: "all"` 不做类型过滤。
