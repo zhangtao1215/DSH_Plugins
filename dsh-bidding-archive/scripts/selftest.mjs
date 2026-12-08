@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { decodeEntities, extractLinks } from '../src/html.js'
-import { extractListItems } from '../src/list.js'
+import { extractListItems, isAwardNotice, isAwardTitle, isNonAwardTitle } from '../src/list.js'
 import { openIndex, queryIndex, toCsv } from '../src/db.js'
 import { buildXlsx } from '../src/xlsx.js'
 import { Browser, findChrome } from '../src/browser.js'
@@ -42,6 +42,23 @@ await test('list extraction from table layout', () => {
   assert.equal(items.length, 2)
   assert.equal(items[0].publishDate, '2026-11-30')
   assert.ok(items[0].url.startsWith('https://example.gov.cn/jygg/'))
+})
+
+await test('award-only gate rejects tender notices on any list', () => {
+  assert.equal(isAwardTitle('某医院CT设备采购项目中标结果公告'), true)
+  assert.equal(isAwardTitle('某医院CT设备采购项目中标候选人公示'), true)
+  assert.equal(isAwardTitle('某医院CT设备采购项目成交公告'), true)
+  assert.equal(isAwardTitle('某医院CT设备采购项目招标公告'), false)
+  assert.equal(isAwardTitle('某医院CT设备采购项目废标公告'), false)
+  assert.equal(isNonAwardTitle('某医院CT设备采购项目招标公告'), true)
+
+  // A dedicated award channel may omit the keyword, but explicit tender/cancel
+  // titles still must not reach the archive.
+  assert.equal(isAwardNotice('某医院CT设备采购项目结果', { fromAwardChannel: true, topic: 'ct' }), true)
+  assert.equal(isAwardNotice('某医院CT设备采购项目招标公告', { fromAwardChannel: true, topic: 'ct' }), false)
+  assert.equal(isAwardNotice('某医院CT设备采购项目中标公告', { fromAwardChannel: false, topic: 'ct' }), true)
+  assert.equal(isAwardNotice('某医院MRI设备采购项目中标公告', { fromAwardChannel: false, topic: 'ct' }), false)
+  assert.equal(isAwardNotice('某医院MRI设备采购项目中标公告', { fromAwardChannel: false, topic: 'none' }), true)
 })
 
 await test('links resolve relative and protocol-relative urls', () => {

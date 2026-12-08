@@ -4,7 +4,7 @@ import { absoluteUrl, parseDate, textOf, uniqueBy } from './util.js'
 
 export const NOTICE_WORDS = /(招标|采购|中标|成交|比选|询价|谈判|磋商|单一来源|结果公告|候选人|资格预审|变更|澄清|废标|流标|公告)/
 
-// Award-related titles: only these are archived when scope is "award".
+// Award-related titles. The plugin archives nothing else.
 const AWARD_TITLE = /(中标|成交|中选|定标|结果公告|结果公示|候选人|出让结果|竞价结果|成交公示)/
 const NON_AWARD_TITLE = /(招标公告|采购公告|招标文件|资格预审|变更公告|澄清|更正|终止公告|废标|流标)/
 
@@ -24,6 +24,21 @@ export function matchesTopic(title, topic) {
 export function isAwardTitle(title) {
   const text = String(title || '')
   return AWARD_TITLE.test(text) && !NON_AWARD_TITLE.test(text)
+}
+
+export function isNonAwardTitle(title) {
+  return NON_AWARD_TITLE.test(String(title || ''))
+}
+
+/**
+ * The single gate every notice must pass before it is archived.
+ * A dedicated award channel is trusted for the award keyword, but explicit
+ * tender/cancel/void titles are still rejected. Any other list is filtered by
+ * the title heuristics, so tender notices can never be archived.
+ */
+export function isAwardNotice(title, { fromAwardChannel = false, topic = 'none' } = {}) {
+  if (!matchesTopic(title, topic)) return false
+  return fromAwardChannel ? !isNonAwardTitle(title) : isAwardTitle(title)
 }
 
 const NAV_WORDS = /^(首页|上一页|下一页|末页|尾页|更多|more|登录|注册|返回|网站地图|联系我们|关于我们|无障碍|简体|繁體|English|设为首页|加入收藏|用户登录|投标人|供应商登录)/i

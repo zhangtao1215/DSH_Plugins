@@ -1,7 +1,8 @@
 /**
- * dsh-bidding-archive — crawl province-level tender/win-notice data, archive the
- * original pages (HTML + PDF + attachments), write xlsx/csv/sqlite tables, and
- * back the run up to a user-provided NAS mount path.
+ * dsh-bidding-archive — crawl province-level award notices (中标/成交/结果),
+ * archive the original pages (HTML + PDF + attachments), write xlsx/csv/sqlite
+ * tables, and back the run up to a user-provided NAS mount path. Award-only:
+ * tender (招标/采购) notices are never collected or archived.
  */
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import { crawl, defaultOutDir, probe, resolveSites, VERSION } from './src/crawl.js'
@@ -56,7 +57,7 @@ export function apply(ctx, config) {
       ctx.tools.register(defineTool({
         name: 'bidding_sites',
         description:
-          'List the tender-notice (招标/中标公告) sites this plugin can crawl: province code, platform name, list URL, '
+          'List the award-notice (中标/成交/结果) sites this plugin can crawl: province code, platform name, list URL, '
           + 'render mode (static/js), and whether the URL was verified from this machine. Call it first to choose regions.',
         parameters: {
           region: { type: 'string', description: 'Optional filter: region code or Chinese name, e.g. guangdong or 广东.' },
@@ -114,9 +115,10 @@ export function apply(ctx, config) {
       ctx.tools.register(defineTool({
         name: 'bidding_crawl',
         description:
-          'Crawl **award notices** (中标/成交/结果公示) from province platforms and archive each notice: raw HTML, '
+          'Crawl **award notices only** (中标/成交/结果/候选人公示) from province platforms and archive each notice: raw HTML, '
           + 'a single-page PDF, every attachment, plus xlsx/csv/sqlite tables and manifest.json under a new run directory. '
-          + 'By default only award-related notices are kept (scope="award"); award channels are used where configured. '
+          + 'Tender (招标/采购) notices are never archived. Award channels are used where configured; elsewhere the plugin '
+          + 'discovers the award channel or filters list titles. '
           + 'Optionally copies the finished run to a NAS path that must already be mounted locally. '
           + 'Long runs: pass background=true and poll bidding_job.',
         parameters: {
@@ -126,11 +128,6 @@ export function apply(ctx, config) {
             description: "Region codes such as ['guangdong','zhejiang'], Chinese names, or ['all'] for every configured site. Defaults to ['all'].",
           },
           keyword: { type: 'string', description: 'Keep notices whose title contains every space-separated word, e.g. "污水处理 运维".' },
-          scope: {
-            type: 'string',
-            enum: ['award', 'tender', 'all'],
-            description: 'award (default): only 中标/成交/结果/候选人 notices; tender: only tender notices; all: no type filter.',
-          },
           topic: {
             type: 'string',
             description: 'Topic filter on the notice title. Default "ct" keeps medical CT (computed tomography) equipment notices; "none" disables it; any other word is matched literally.',
@@ -201,7 +198,6 @@ export function apply(ctx, config) {
           const options = {
             regions: args.regions?.length ? args.regions : ['all'],
             keyword: args.keyword || '',
-            scope: args.scope || 'award',
             topic: args.topic || 'ct',
             since: args.since || '',
             until: args.until || '',
@@ -422,7 +418,10 @@ export function apply(ctx, config) {
           + 'Use it to confirm coverage before a long crawl or after a site redesign.',
         parameters: {
           regions: { type: 'array', items: { type: 'string' }, description: "Region codes or ['all'] (default)." },
-          scope: { type: 'string', enum: ['award', 'tender', 'all'], description: 'Type filter used when counting; defaults to award.' },
+          topic: {
+            type: 'string',
+            description: 'Topic filter used when counting. Default "ct"; "none" counts every award notice.',
+          },
         },
         output: {
           schema: {
@@ -446,7 +445,6 @@ export function apply(ctx, config) {
         async execute(args) {
           return probe({
             regions: args.regions?.length ? args.regions : ['all'],
-            scope: args.scope || 'award',
             topic: args.topic || 'ct',
             chromePath: settings.chromePath,
             proxy: settings.proxy,
@@ -477,7 +475,6 @@ export function apply(ctx, config) {
             const result = await crawl({
               regions: auto.regions?.length ? auto.regions : ['all'],
               keyword: auto.keyword || '',
-              scope: auto.scope || 'award',
               topic: auto.topic || 'ct',
               pages: auto.pages ?? 1,
               maxItems: auto.maxItems ?? 20,

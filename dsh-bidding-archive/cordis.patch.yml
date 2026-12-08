@@ -14,12 +14,13 @@
         chromePath: ''
         # HTTP(S) proxy for outbound requests and Chromium, e.g. http://127.0.0.1:7897.
         proxy: ''
-        # Optional built-in daily run. Set enabled: true to turn it on.
+        # Optional built-in daily run (award notices only). Set enabled: true to turn it on.
         autoCrawl:
           enabled: false
           time: '08:30'
           regions: ['all']
           keyword: ''
+          topic: 'ct'
           pages: 1
           maxItems: 20
           # NAS mount path used for the automatic backup; empty disables it.

@@ -1,7 +1,7 @@
 # 站点覆盖表
 
 由 `scripts/build-coverage.mjs` 从 `src/sites.data.json` 生成，探测时间 2026-12-02。
-“可用”表示最近一次 `bidding_probe` 能从列表页解析出公告；失败原因见 `bidding_sites` 的 note 或 `bidding_probe` 输出。
+“可用”表示最近一次 `bidding_probe` 能从列表页解析出**中标**公告；失败原因见 `bidding_sites` 的 note 或 `bidding_probe` 输出。
 
 | 地区 | 平台 | 取数方式 | 状态 | 列表页可解析 |
 | --- | --- | --- | --- | --- |

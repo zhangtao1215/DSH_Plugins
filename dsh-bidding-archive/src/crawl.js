@@ -6,7 +6,7 @@ import { Browser, gotoWithRetry, withBrowserLock } from './browser.js'
 import { archiveItem } from './archive.js'
 import { fetchApiItems } from './api.js'
 import { fetchPage } from './http.js'
-import { extractListItems, isAwardTitle, listUrlFor, matchesTopic, rowsFromBrowser } from './list.js'
+import { extractListItems, isAwardNotice, listUrlFor, rowsFromBrowser } from './list.js'
 import { extractLinks } from './html.js'
 import { absoluteUrl } from './util.js'
 import { openIndex, writeCsv, COLUMNS, HEADERS } from './db.js'
@@ -14,7 +14,7 @@ import { buildXlsx } from './xlsx.js'
 import { ensureDir, localStamp, parseDate, sleep, shortId, fmtBytes } from './util.js'
 import { sites, siteByCode, allRegionCodes } from './sites.js'
 
-export const VERSION = '1.0.0'
+export const VERSION = '1.4.0'
 
 export function defaultOutDir() {
   return path.join(homedir(), 'bidding-archive')
@@ -202,9 +202,10 @@ export async function crawl(options = {}) {
         render: site.render || 'auto', found: 0, error: '',
       }
       const siteItems = []
-      let trustedAward = site.noticeKind === 'award'
+      const siteTrustedAward = site.noticeKind === 'award'
       for (let page = 0; page < pagesPerSite; page += 1) {
         const url = listUrlFor(site, page) || site.list?.url || site.home
+        let pageTrustedAward = siteTrustedAward
         if (!url && !site.list?.api) break
         report({ phase: 'list', site: site.name, page: page + 1, url })
         let pageData
@@ -232,7 +233,7 @@ export async function crawl(options = {}) {
             pageData.viaBrowser = true
           }
         }
-        if ((options.scope || 'award') === 'award' && page === 0 && !trustedAward) {
+        if (page === 0 && !siteTrustedAward) {
           const awardUrl = discoverAwardUrl(pageData, url, site)
           if (awardUrl && awardUrl !== url) {
             try {
@@ -244,7 +245,7 @@ export async function crawl(options = {}) {
                   : extractListItems(awardData.html || '', site, awardUrl)
               if (awardItems.length) {
                 items = awardItems
-                trustedAward = true
+                pageTrustedAward = true
                 siteReport.awardChannel = awardUrl
                 report({ phase: 'award-channel', site: site.name, url: awardUrl, found: awardItems.length })
               }
@@ -278,10 +279,7 @@ export async function crawl(options = {}) {
             detailSpec: site.detailApi,
           }
           if (!filterItem(enriched, options)) continue
-          const scope = options.scope || 'award'
-          if (scope === 'award' && !trustedAward && !isAwardTitle(enriched.title)) continue
-          if (scope === 'tender' && isAwardTitle(enriched.title)) continue
-          if (!matchesTopic(enriched.title, options.topic ?? 'ct')) continue
+          if (!isAwardNotice(enriched.title, { fromAwardChannel: pageTrustedAward, topic: options.topic ?? 'ct' })) continue
           siteItems.push(enriched)
           stats.itemsFound += 1
           if (siteItems.length >= maxItems) break
@@ -474,9 +472,8 @@ export async function probe(options = {}) {
           const retry = await fetchListPage({ ...site, render: 'js' }, url, options, browser)
           if (retry.anchors) items = rowsFromBrowser(retry.anchors, site, url)
         }
-        const scope = options.scope || 'award'
-        let trustedAward = site.noticeKind === 'award'
-        if (scope === 'award' && !trustedAward) {
+        let fromAwardChannel = site.noticeKind === 'award'
+        if (!fromAwardChannel) {
           const awardUrl = discoverAwardUrl(pageData, url, site)
           if (awardUrl && awardUrl !== url) {
             try {
@@ -488,16 +485,18 @@ export async function probe(options = {}) {
                   : extractListItems(awardData.html || '', site, awardUrl)
               if (awardItems.length) {
                 items = awardItems
-                trustedAward = true
+                fromAwardChannel = true
                 entry.awardChannel = awardUrl
               }
             } catch {
               /* keep the original list */
             }
           }
-          if (!trustedAward) items = items.filter((item) => isAwardTitle(item.title))
         }
-        items = items.filter((item) => matchesTopic(item.title, options.topic ?? 'ct'))
+        items = items.filter((item) => isAwardNotice(item.title, {
+          fromAwardChannel,
+          topic: options.topic ?? 'ct',
+        }))
         entry.items = items.length
         entry.ok = items.length > 0
         entry.sample = items.slice(0, 3).map((item) => ({ title: item.title.slice(0, 60), url: item.url, date: item.publishDate }))
