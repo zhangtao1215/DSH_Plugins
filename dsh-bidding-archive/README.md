@@ -1,6 +1,6 @@
 # 招投标存档（dsh-bidding-archive）
 
-DeepSeek Harness 插件：从全国及各省公共资源交易平台采集**中标类公告**（中标结果、中标候选人、成交/结果公示），把每一条公告的**原始网页、PDF、附件**完整存档，生成 **xlsx / csv / sqlite** 三份明细表，并可一键备份到你指定的 NAS 路径。默认只采中标类，可用 `scope` 切换。
+DeepSeek Harness 插件：从全国及各省公共资源交易平台采集**中标类公告**（中标结果、中标候选人、成交/结果公示），把每一条公告的**原始网页、PDF、附件**完整存档，生成 **xlsx / csv / sqlite** 三份明细表，并可一键备份到你指定的 NAS 路径。**只采中标，不采招标**；默认再按 **CT（计算机断层扫描/体层摄影）主题**过滤，可用 `topic` 切换或关闭。
 
 - 采集：列表页 → 详情页 → 原文 HTML + 单页 PDF + 全部附件（doc/pdf/xls/zip/ofd…）
 - 索引：`records.xlsx`、`records.csv`、`archive.db`（sqlite，可按关键词/地区/日期检索）
@@ -49,16 +49,18 @@ dsh plugin add "git+https://github.com/zhangtao1215/DSH_Plugins.git#<commit>&pat
 
 安装后新开一个会话，对 Agent 说：
 
-> 用 bidding_probe 看一下全国和广东能不能抓到数据
-> 用 bidding_crawl 抓广东最近三页的“污水处理”招标和中标公告，附件都下载，存到 /mnt/nas/招标存档
+> 用 bidding_probe 看一下全国和广东能不能抓到中标数据
+> 用 bidding_crawl 抓广东最近三页的“污水处理”中标公告，附件都下载，存到 /mnt/nas/招标存档
 
 ## 采集范围
 
-默认 `scope: "award"`，**只保留中标类公告**：
+插件**只采中标类公告**，没有招标/全量的切换开关：
 
-- 已配置中标频道：全国平台（标题过滤）、上海（`channelId=33` 中标结果）、河北（`selectype=zhongbgg`）、云南（`getZbJgGgList` 接口）、北京（自动发现中标结果栏目）。
+- 已配置 CT 中标源：**中国政府采购网 `kw=CT` 搜索**（`ccgp-ct`，每页 20 条，直接是 CT 中标/成交公告）。
+- 其他中标频道：上海（`channelId=33`）、河北（`selectype=zhongbgg`）、云南（`getZbJgGgList` 接口）、北京（自动发现）。
 - 其余站点会从列表页导航里自动发现“中标/成交/结果”栏目；找不到时按标题过滤（`中标|成交|结果|候选人`），可能为 0 条。
-- 传 `scope: "tender"` 只看招标，`scope: "all"` 不过滤。
+- 所有条目归档前都要过中标校验：中标频道直接采信，但标题显式属于“招标公告/采购公告/变更/终止/废标/流标”的仍会剔除；普通列表只保留中标类标题，翻页时同样生效。
+- 主题过滤 `topic: "ct"`（默认）：标题需含 `CT / 计算机断层 / 断层扫描 / 体层摄影 / X射线计算机 / X线计算机`；`topic: "none"` 关闭，即采集全部中标公告；其他值按字面匹配。
 
 ## 工具
 
@@ -66,7 +68,7 @@ dsh plugin add "git+https://github.com/zhangtao1215/DSH_Plugins.git#<commit>&pat
 | --- | --- |
 | `bidding_sites` | 列出已配置的省份/平台、列表页 URL、渲染方式与验证状态 |
 | `bidding_probe` | 只探测列表页，报告每个站点能解析出多少条**中标类**公告（做覆盖自检） |
-| `bidding_crawl` | 正式采集（默认中标类）：列表 → 详情 → HTML/PDF/附件/三表；支持 `scope` 与 `background` |
+| `bidding_crawl` | 正式采集（仅中标类）：列表 → 详情 → HTML/PDF/附件/三表；支持 `topic` 与 `background` |
 | `bidding_job` | 查看/列出/取消后台采集任务 |
 | `bidding_backup` | 把一次运行目录复制到 NAS 挂载点并校验 |
 | `bidding_query` | 在已归档运行的 sqlite 索引里按关键词/地区/日期检索 |
@@ -101,11 +103,12 @@ maxAttachmentMb: 100      # 单附件大小上限
 defaultOutDir: ''         # 运行目录根；空 = ~/bidding-archive
 chromePath: ''            # 指定 Chrome/Chromium；空 = 自动探测
 proxy: ''                 # 如 http://127.0.0.1:7897
-autoCrawl:                # 可选内置定时任务
+autoCrawl:                # 可选内置定时任务（只采中标）
   enabled: false
   time: '08:30'
   regions: ['all']
   keyword: ''
+  topic: 'ct'
   pages: 1
   maxItems: 20
   backupDir: ''           # 例如 /mnt/nas/招标存档；空则不自动备份
@@ -115,7 +118,7 @@ NAS 路径**不写死在插件里**：每次调用 `bidding_crawl` 时用 `backu
 
 ## 覆盖范围
 
-内置 **33 个站点**：31 个省级平台 + 全国公共资源交易平台 + 中国政府采购网。当前网络环境下 **28 个可用**（见 [docs/COVERAGE.md](docs/COVERAGE.md)，由 `bidding_probe` 实测生成）。
+内置 **33 个站点**：31 个省级平台 + 全国公共资源交易平台 + 中国政府采购网。上一轮探测 **28 个可用**（见 [docs/COVERAGE.md](docs/COVERAGE.md)，由 `bidding_probe` 实测生成）；改为只采中标后，没有可发现中标频道的站点会返回 0 条，以当前 `bidding_probe` 结果为准。
 
 - 静态 CMS（北京、山西、上海、安徽、山东、西藏、ccgp 等）直接 HTTP 解析；
 - 单页应用（江苏、浙江、福建、天津、河北、黑龙江、海南、重庆、四川、陕西、新疆等）由内置 Chromium 渲染后解析，不依赖逆向接口；

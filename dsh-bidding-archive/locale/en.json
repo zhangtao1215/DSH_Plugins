@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Bidding archive",
-    "description": "Award-only crawler: collects 中标/成交/结果 notices from Chinese province platforms, archives raw HTML/PDF and attachments, indexes them as xlsx/csv/sqlite, and backs runs up to a NAS path."
+    "description": "Award-only crawler: collects 中标/成交/结果 notices and never tender notices, keeps medical CT (computed tomography) topics by default, archives raw HTML/PDF and attachments, indexes them and backs runs up to a NAS path."
   }
 }

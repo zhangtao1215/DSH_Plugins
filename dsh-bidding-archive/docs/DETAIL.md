@@ -4,7 +4,7 @@
 
 ## 能做什么
 
-- **只采中标**：默认 `scope: "award"`，只保留中标/成交/结果/候选人公告；已切中标频道的站点直接取该频道，其余站点自动从导航发现中标栏目，找不到时按标题过滤。
+- **只采中标**：插件只归档中标/成交/结果/候选人公告，没有招标或全量开关；已切中标频道的站点直接取该频道，其余站点自动从导航发现中标栏目，找不到时按标题过滤，翻页时同样校验。默认再按 `topic: "ct"` 只保留 CT（计算机断层扫描/体层摄影）主题，`topic: "none"` 可采集全部中标公告。
 - **过滤**：支持关键词（空格分词，全部命中）与发布日期区间。
 - **留存原文**：每条公告保存渲染后的 `page.html`、`page.pdf`（A4，带页码）、`page.txt`，并把详情页里的附件按原文件名下载到 `attachments/`。
 - **结构化**：一次运行生成 `index/records.xlsx`、`index/records.csv` 和 `index/archive.db`；`manifest.json` 记录站点结果与失败原因。
@@ -16,8 +16,8 @@
 | 工具 | 用途 |
 | --- | --- |
 | `bidding_sites` | 查看已配置平台、列表 URL、渲染方式、验证状态 |
-| `bidding_probe` | 只探测列表页，报告每个站点能解析多少条，用于覆盖自检 |
-| `bidding_crawl` | 正式采集，支持 `background` 后台运行 |
+| `bidding_probe` | 只探测列表页，报告每个站点能解析多少条**中标**公告，用于覆盖自检 |
+| `bidding_crawl` | 正式采集（仅中标），支持 `topic` 与 `background` 后台运行 |
 | `bidding_job` | 查询进度、列出任务、取消任务 |
 | `bidding_backup` | 复制运行目录到 NAS 并校验 |
 | `bidding_query` | 在归档索引中检索 |
@@ -41,13 +41,13 @@ bidding_query(runDir: "~/bidding-archive/run-20261202-082551", keyword: "运维"
 | `defaultOutDir` | `~/bidding-archive` | 运行目录根 |
 | `chromePath` | 自动 | Chromium/Chrome 路径；PDF 与 JS 页面需要 |
 | `proxy` | 空 | HTTP(S) 代理 |
-| `autoCrawl` | 关闭 | `enabled/time/regions/keyword/pages/maxItems/backupDir` |
+| `autoCrawl` | 关闭 | `enabled/time/regions/keyword/topic/pages/maxItems/backupDir` |
 
 NAS 路径由调用参数传入：`bidding_crawl.backupDir` 或 `bidding_backup.destDir`，必须是本机已挂载目录。
 
 ## 覆盖
 
-内置 33 个站点（31 省 + 全国平台 + 中国政府采购网），当前 28 个实测可用；完整的地区/平台/取数方式/探测结果见 [COVERAGE.md](COVERAGE.md)。
+内置 33 个站点（31 省 + 全国平台 + 中国政府采购网），上一轮探测 28 个可用；改为只采中标后，部分只配置招标栏目的站点可能返回 0 条，以当前 `bidding_probe` 为准。完整的地区/平台/取数方式/探测结果见 [COVERAGE.md](COVERAGE.md)。
 
 ## 局限
 

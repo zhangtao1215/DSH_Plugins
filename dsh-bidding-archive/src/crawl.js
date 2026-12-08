@@ -6,7 +6,7 @@ import { Browser, gotoWithRetry, withBrowserLock } from './browser.js'
 import { archiveItem } from './archive.js'
 import { fetchApiItems } from './api.js'
 import { fetchPage } from './http.js'
-import { extractListItems, isAwardTitle, listUrlFor, rowsFromBrowser } from './list.js'
+import { extractListItems, isAwardNotice, listUrlFor, rowsFromBrowser } from './list.js'
 import { extractLinks } from './html.js'
 import { absoluteUrl } from './util.js'
 import { openIndex, writeCsv, COLUMNS, HEADERS } from './db.js'
@@ -14,7 +14,7 @@ import { buildXlsx } from './xlsx.js'
 import { ensureDir, localStamp, parseDate, sleep, shortId, fmtBytes } from './util.js'
 import { sites, siteByCode, allRegionCodes } from './sites.js'
 
-export const VERSION = '1.0.0'
+export const VERSION = '1.4.0'
 
 export function defaultOutDir() {
   return path.join(homedir(), 'bidding-archive')
@@ -100,19 +100,32 @@ async function waitForNoticeAnchors(page, timeoutMs) {
   return anchors
 }
 
+function expandTimePlaceholders(url, options) {
+  if (!url || (!url.includes('{since}') && !url.includes('{until}'))) return url
+  const fmt = (date) => date.toISOString().slice(0, 10)
+  const until = options.until || fmt(new Date())
+  const since = options.since || fmt(new Date(Date.now() - 90 * 86400000))
+  return url.replace(/\{since\}/g, since).replace(/\{until\}/g, until)
+}
+
 async function fetchListPage(site, url, options, browser, pageIndex = 0) {
+  url = expandTimePlaceholders(url, options)
   if (site.list?.api?.url) {
     const items = await fetchApiItems(site, pageIndex, options)
     return { items, anchors: null, status: 200, charset: 'utf-8', viaBrowser: false, viaApi: true }
   }
   if (site.render === 'js' && browser) {
-    const page = await browser.acquirePage()
-    await gotoWithRetry(page, url, { timeoutMs: options.navTimeoutMs ?? 30000 }, options.navAttempts ?? 2)
-    // SPA lists paint their rows after the first load event; wait for a real
-    // notice instead of trusting a fixed delay.
-    const anchors = await waitForNoticeAnchors(page, options.listWaitMs ?? 9000)
-    const html = await page.html()
-    return { html, anchors, status: 200, charset: 'utf-8', viaBrowser: true }
+    const page = site.freshPage ? await browser.newPage() : await browser.acquirePage()
+    try {
+      await gotoWithRetry(page, url, { timeoutMs: options.navTimeoutMs ?? 30000 }, options.navAttempts ?? 2)
+      // SPA lists paint their rows after the first load event; wait for a real
+      // notice instead of trusting a fixed delay.
+      const anchors = await waitForNoticeAnchors(page, options.listWaitMs ?? 9000)
+      const html = await page.html()
+      return { html, anchors, status: 200, charset: 'utf-8', viaBrowser: true }
+    } finally {
+      if (site.freshPage) await page.close().catch(() => {})
+    }
   }
   const response = await fetchPage(url, {
     timeoutMs: options.timeoutMs ?? 20000,
@@ -189,9 +202,10 @@ export async function crawl(options = {}) {
         render: site.render || 'auto', found: 0, error: '',
       }
       const siteItems = []
-      let trustedAward = site.noticeKind === 'award'
+      const siteTrustedAward = site.noticeKind === 'award'
       for (let page = 0; page < pagesPerSite; page += 1) {
         const url = listUrlFor(site, page) || site.list?.url || site.home
+        let pageTrustedAward = siteTrustedAward
         if (!url && !site.list?.api) break
         report({ phase: 'list', site: site.name, page: page + 1, url })
         let pageData
@@ -219,7 +233,7 @@ export async function crawl(options = {}) {
             pageData.viaBrowser = true
           }
         }
-        if ((options.scope || 'award') === 'award' && page === 0 && !trustedAward) {
+        if (page === 0 && !siteTrustedAward) {
           const awardUrl = discoverAwardUrl(pageData, url, site)
           if (awardUrl && awardUrl !== url) {
             try {
@@ -231,7 +245,7 @@ export async function crawl(options = {}) {
                   : extractListItems(awardData.html || '', site, awardUrl)
               if (awardItems.length) {
                 items = awardItems
-                trustedAward = true
+                pageTrustedAward = true
                 siteReport.awardChannel = awardUrl
                 report({ phase: 'award-channel', site: site.name, url: awardUrl, found: awardItems.length })
               }
@@ -265,9 +279,7 @@ export async function crawl(options = {}) {
             detailSpec: site.detailApi,
           }
           if (!filterItem(enriched, options)) continue
-          const scope = options.scope || 'award'
-          if (scope === 'award' && !trustedAward && !isAwardTitle(enriched.title)) continue
-          if (scope === 'tender' && isAwardTitle(enriched.title)) continue
+          if (!isAwardNotice(enriched.title, { fromAwardChannel: pageTrustedAward, topic: options.topic ?? 'ct' })) continue
           siteItems.push(enriched)
           stats.itemsFound += 1
           if (siteItems.length >= maxItems) break
@@ -460,9 +472,8 @@ export async function probe(options = {}) {
           const retry = await fetchListPage({ ...site, render: 'js' }, url, options, browser)
           if (retry.anchors) items = rowsFromBrowser(retry.anchors, site, url)
         }
-        const scope = options.scope || 'award'
-        let trustedAward = site.noticeKind === 'award'
-        if (scope === 'award' && !trustedAward) {
+        let fromAwardChannel = site.noticeKind === 'award'
+        if (!fromAwardChannel) {
           const awardUrl = discoverAwardUrl(pageData, url, site)
           if (awardUrl && awardUrl !== url) {
             try {
@@ -474,15 +485,18 @@ export async function probe(options = {}) {
                   : extractListItems(awardData.html || '', site, awardUrl)
               if (awardItems.length) {
                 items = awardItems
-                trustedAward = true
+                fromAwardChannel = true
                 entry.awardChannel = awardUrl
               }
             } catch {
               /* keep the original list */
             }
           }
-          if (!trustedAward) items = items.filter((item) => isAwardTitle(item.title))
         }
+        items = items.filter((item) => isAwardNotice(item.title, {
+          fromAwardChannel,
+          topic: options.topic ?? 'ct',
+        }))
         entry.items = items.length
         entry.ok = items.length > 0
         entry.sample = items.slice(0, 3).map((item) => ({ title: item.title.slice(0, 60), url: item.url, date: item.publishDate }))

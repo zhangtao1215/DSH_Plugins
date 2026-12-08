@@ -4,13 +4,41 @@ import { absoluteUrl, parseDate, textOf, uniqueBy } from './util.js'
 
 export const NOTICE_WORDS = /(招标|采购|中标|成交|比选|询价|谈判|磋商|单一来源|结果公告|候选人|资格预审|变更|澄清|废标|流标|公告)/
 
-// Award-related titles: only these are archived when scope is "award".
+// Award-related titles. The plugin archives nothing else.
 const AWARD_TITLE = /(中标|成交|中选|定标|结果公告|结果公示|候选人|出让结果|竞价结果|成交公示)/
 const NON_AWARD_TITLE = /(招标公告|采购公告|招标文件|资格预审|变更公告|澄清|更正|终止公告|废标|流标)/
+
+// Topic presets: `ct` means medical CT (computed tomography) equipment notices.
+const TOPIC_PRESETS = {
+  ct: /(CT|计算机断层|断层扫描|体层摄影|X射线计算机|X线计算机|电子计算机断层|CT机|CT设备)/i,
+}
+
+export function matchesTopic(title, topic) {
+  if (!topic || topic === 'none') return true
+  const preset = TOPIC_PRESETS[String(topic).toLowerCase()]
+  const text = String(title || '')
+  if (preset) return preset.test(text)
+  return text.toLowerCase().includes(String(topic).toLowerCase())
+}
 
 export function isAwardTitle(title) {
   const text = String(title || '')
   return AWARD_TITLE.test(text) && !NON_AWARD_TITLE.test(text)
+}
+
+export function isNonAwardTitle(title) {
+  return NON_AWARD_TITLE.test(String(title || ''))
+}
+
+/**
+ * The single gate every notice must pass before it is archived.
+ * A dedicated award channel is trusted for the award keyword, but explicit
+ * tender/cancel/void titles are still rejected. Any other list is filtered by
+ * the title heuristics, so tender notices can never be archived.
+ */
+export function isAwardNotice(title, { fromAwardChannel = false, topic = 'none' } = {}) {
+  if (!matchesTopic(title, topic)) return false
+  return fromAwardChannel ? !isNonAwardTitle(title) : isAwardTitle(title)
 }
 
 const NAV_WORDS = /^(首页|上一页|下一页|末页|尾页|更多|more|登录|注册|返回|网站地图|联系我们|关于我们|无障碍|简体|繁體|English|设为首页|加入收藏|用户登录|投标人|供应商登录)/i
@@ -24,6 +52,9 @@ export function listUrlFor(site, pageIndex) {
   if (list.api) {
     const url = list.api.url.replace('{page}', String((list.api.start ?? 1) + pageIndex * (list.api.step ?? 1)))
     return url
+  }
+  if (list.url && list.url.includes('{page}')) {
+    return list.url.replace('{page}', String((list.start ?? 1) + pageIndex * (list.step ?? 1)))
   }
   if (pageIndex === 0) return list.url || site.home
   const mode = list.mode || 'none'

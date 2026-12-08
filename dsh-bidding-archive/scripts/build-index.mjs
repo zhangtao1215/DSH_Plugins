@@ -57,8 +57,8 @@ const index = {
   format: 1,
   title: { zh: '招投标存档', en: 'Bidding archive' },
   description: {
-    zh: '招投标公告采集、原文存档与 NAS 备份插件目录',
-    en: 'Catalog for the tender-notice crawler with raw-page archival and NAS backup',
+    zh: '只采中标公告的采集、原文存档与 NAS 备份插件目录',
+    en: 'Catalog for the award-only notice crawler with raw-page archival and NAS backup',
   },
   metadata: {
     categories: {
@@ -76,7 +76,7 @@ const index = {
       repository: { url: `https://github.com/${owner}/${repo}`, ...(packagePath ? { directory: packagePath } : {}) },
       metadata: {
         category: 'bidding',
-        keywords: ['招标', '中标', '招投标', 'tender', 'procurement', 'archive', 'nas'],
+        keywords: ['中标', '成交', 'award', '招投标', 'procurement', 'archive', 'nas'],
         labels: [],
         sortKeys: {},
       },

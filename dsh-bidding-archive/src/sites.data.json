@@ -51,8 +51,10 @@
     "home": "http://www.ccgp.gov.cn/",
     "list": {
       "url": "http://www.ccgp.gov.cn/cggg/zygg/",
-      "mode": "none",
-      "note": "index_{page}.htm（第1页为目录本身，index_1.htm=第2页）"
+      "mode": "path",
+      "template": "http://www.ccgp.gov.cn/cggg/zygg/index_{page}.htm",
+      "start": 2,
+      "step": 1
     },
     "encoding": "utf-8",
     "render": "static",
@@ -65,6 +67,25 @@
       "samples": 5,
       "detailStatus": ""
     }
+  },
+  {
+    "code": "ccgp-ct",
+    "name": "全国（政采CT）",
+    "platform": "中国政府采购网（CT 中标搜索）",
+    "home": "http://www.ccgp.gov.cn",
+    "list": {
+      "url": "http://search.ccgp.gov.cn/bxsearch?searchtype=1&page_index={page}&bidSort=0&buyerName=&projectId=&pinMu=0&bidType=7&dbselect=bidx&kw=CT&start_time={since}&end_time={until}",
+      "mode": "none",
+      "start": 1,
+      "step": 1
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "freshPage": true,
+    "noticeKind": "award",
+    "detailPattern": "^https?://www\\.ccgp\\.gov\\.cn/cggg/(dfgg|zygg)/.*\\.htm$",
+    "verified": true,
+    "note": "按 kw=CT + bidType=7（中标公告）在政采网搜索，需浏览器渲染；每页 20 条，按页翻页"
   },
   {
     "code": "chongqing",
