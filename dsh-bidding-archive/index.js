@@ -112,24 +112,37 @@ export function apply(ctx, config) {
     disposers.push(ctx.webServer.register({
       kind: 'exact',
       path: '/bidding-archive/config',
-      resource: async (request) => {
-        if (request.method === 'GET' || request.method === 'HEAD') {
-          const state = await readState()
-          return Response.json({ archiveDir: await archiveRootFor(settings.archiveDir || settings.defaultOutDir), source: state.archiveDir || 'default' })
+      handler: async (request, response) => {
+        const send = (status, body) => {
+          response.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
+          response.end(JSON.stringify(body))
         }
-        if (request.method === 'POST') {
-          let body
-          try {
-            body = await request.json()
-          } catch {
-            return Response.json({ ok: false, error: 'invalid JSON' }, { status: 400 })
+        try {
+          if (request.method === 'GET' || request.method === 'HEAD') {
+            const state = await readState()
+            return send(200, {
+              archiveDir: await archiveRootFor(settings.archiveDir || settings.defaultOutDir),
+              source: state.archiveDir || 'default',
+            })
           }
-          const target = String(body?.archiveDir ?? '').trim()
-          if (!target) return Response.json({ ok: false, error: 'archiveDir is empty' }, { status: 400 })
-          await writeState({ archiveDir: target })
-          return Response.json({ ok: true, archiveDir: target })
+          if (request.method === 'POST') {
+            let raw = ''
+            for await (const chunk of request) raw += chunk
+            let body
+            try {
+              body = JSON.parse(raw || '{}')
+            } catch {
+              return send(400, { ok: false, error: 'invalid JSON' })
+            }
+            const target = String(body?.archiveDir ?? '').trim()
+            if (!target) return send(400, { ok: false, error: 'archiveDir is empty' })
+            await writeState({ archiveDir: target })
+            return send(200, { ok: true, archiveDir: target })
+          }
+          return send(405, { ok: false, error: 'method not allowed' })
+        } catch (error) {
+          return send(500, { ok: false, error: String(error?.message || error) })
         }
-        return new Response('method not allowed', { status: 405 })
       },
     }))
 
