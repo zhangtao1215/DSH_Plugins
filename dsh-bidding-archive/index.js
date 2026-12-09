@@ -12,6 +12,9 @@ import { queryIndex } from './src/db.js'
 import { cancelAll, cancelJob, getJob, jobSummary, listJobs, startJob } from './src/jobs.js'
 import { allRegionCodes, sites } from './src/sites.js'
 import { localDateString } from './src/util.js'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import path from 'node:path'
 
 export const inject = ['tools']
 
@@ -58,6 +61,29 @@ function settingsOf(config) {
   const merged = { ...DEFAULT_SETTINGS, ...(config || {}) }
   merged.autoCrawl = config?.autoCrawl?.enabled === true ? config.autoCrawl : null
   return merged
+}
+
+const STATE_FILE = path.join(homedir(), '.dsh', 'bidding-archive', 'settings.json')
+
+async function readState() {
+  try {
+    return JSON.parse(await readFile(STATE_FILE, 'utf8'))
+  } catch {
+    return {}
+  }
+}
+
+async function writeState(patch) {
+  const next = { ...(await readState()), ...patch }
+  await mkdir(path.dirname(STATE_FILE), { recursive: true })
+  await writeFile(STATE_FILE, `${JSON.stringify(next, null, 2)}\n`, 'utf8')
+  return next
+}
+
+/** Archive root precedence: call argument > plugin config > saved state > default. */
+async function archiveRootFor(configValue, explicit) {
+  const state = await readState()
+  return explicit || configValue || state.archiveDir || defaultOutDir()
 }
 
 function text(value) {
@@ -257,6 +283,7 @@ export function apply(ctx, config) {
           const runOnce = async (signal, progress) => {
             const result = await crawl({
               ...options,
+              outDir: await archiveRootFor(settings.archiveDir || settings.defaultOutDir, args.archiveDir || args.outDir),
               signal,
               onProgress: (event) => progress(progressLabel(event)),
             })
@@ -385,7 +412,7 @@ export function apply(ctx, config) {
         },
         timeoutMs: 30 * 60 * 1000,
         async execute(args) {
-          const source = args.sourceDir || (await latestRun(outRootDefault))
+          const source = args.sourceDir || (await latestRun(await archiveRootFor(settings.archiveDir || settings.defaultOutDir)))
           if (!source || !args.destDir) throw new Error('destDir is required (and sourceDir, or at least one run under archiveDir)')
           return backupRun({
             sourceDir: source,
@@ -442,6 +469,53 @@ export function apply(ctx, config) {
             until: args.until,
             limit: args.limit,
           })
+        },
+      })),
+    )
+
+    disposers.push(
+      ctx.tools.register(defineTool({
+        name: 'bidding_config',
+        description:
+          'View or set the data archive root at runtime. A set path is saved to ~/.dsh/bidding-archive/settings.json and '
+          + 'becomes the default archiveDir for bidding_crawl and bidding_backup (a call argument still overrides it).',
+        parameters: {
+          action: { type: 'string', enum: ['get', 'set'], required: true, description: 'get shows the effective archive path; set saves a new one.' },
+          archiveDir: { type: 'string', description: 'Absolute path for set, e.g. /mnt/nas/招标存档 or ~/bidding-archive.' },
+        },
+        output: {
+          schema: {
+            type: 'object',
+            additionalProperties: false,
+            properties: {
+              ok: { type: 'boolean' },
+              archiveDir: { type: 'string' },
+              stateFile: { type: 'string' },
+              error: { type: 'string' },
+            },
+          },
+          render: (_args, value) => text(
+            value.ok
+              ? `数据存档路径：${value.archiveDir}\n配置保存在：${value.stateFile}`
+              : `失败：${value.error}`,
+          ),
+        },
+        async execute(args) {
+          if (args.action === 'set') {
+            if (!args.archiveDir || !String(args.archiveDir).trim()) {
+              return { ok: false, error: 'archiveDir is required for set' }
+            }
+            const saved = args.archiveDir.trim()
+            await writeState({ archiveDir: saved })
+            return { ok: true, archiveDir: saved, stateFile: STATE_FILE }
+          }
+          const state = await readState()
+          return {
+            ok: true,
+            archiveDir: await archiveRootFor(settings.archiveDir || settings.defaultOutDir),
+            stateFile: STATE_FILE,
+            ...(state.archiveDir ? {} : {}),
+          }
         },
       })),
     )
