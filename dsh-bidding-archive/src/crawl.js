@@ -6,8 +6,8 @@ import { Browser, gotoWithRetry, withBrowserLock } from './browser.js'
 import { archiveItem } from './archive.js'
 import { fetchApiItems } from './api.js'
 import { fetchPage } from './http.js'
-import { extractListItems, isAwardNotice, listUrlFor, rowsFromBrowser } from './list.js'
-import { extractLinks } from './html.js'
+import { extractListItems, isAwardNotice, listUrlFor, matchesTopic, rowsFromBrowser } from './list.js'
+import { extractLinks, stripTags } from './html.js'
 import { absoluteUrl } from './util.js'
 import { openIndex, writeCsv, COLUMNS, HEADERS } from './db.js'
 import { buildXlsx } from './xlsx.js'
@@ -279,7 +279,25 @@ export async function crawl(options = {}) {
             detailSpec: site.detailApi,
           }
           if (!filterItem(enriched, options)) continue
-          if (!isAwardNotice(enriched.title, { fromAwardChannel: pageTrustedAward, topic: options.topic ?? 'ct' })) continue
+          // The award gate never depends on the topic; topic is checked below.
+          if (!isAwardNotice(enriched.title, { fromAwardChannel: pageTrustedAward, topic: 'none' })) continue
+          const topic = options.topic ?? 'ct'
+          if (topic && topic !== 'none' && !matchesTopic(enriched.title, topic)) {
+            if ((options.topicScan ?? 'content') === 'title') continue
+            // CT may only appear in the body (e.g. "XX医院医疗设备采购中标公告").
+            try {
+              const detail = await fetchPage(enriched.url, {
+                timeoutMs: options.timeoutMs ?? 20000,
+                referer: url,
+                encoding: site.encoding,
+              })
+              const body = stripTags(detail.text || '')
+              if (!matchesTopic(body, topic)) continue
+              enriched.topicMatch = 'content'
+            } catch {
+              continue
+            }
+          }
           siteItems.push(enriched)
           stats.itemsFound += 1
           if (siteItems.length >= maxItems) break
