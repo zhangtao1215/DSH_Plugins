@@ -114,6 +114,19 @@ autoCrawl:                # 可选内置定时任务（只采中标）
   backupDir: ''           # 例如 /mnt/nas/招标存档；空则不自动备份
 ```
 
+### 数据存档路径
+
+两个地方可以填：
+
+1. **插件配置**：Plugins → 招投标存档 → 配置 → `archiveDir`（数据存档根目录）。填一次，之后每次采集都会在它下面新建 `run-<时间戳>/`。
+2. **单次调用**：`bidding_crawl(archiveDir: "/mnt/nas/招标存档", ...)`；也可以用旧参数 `outDir`，两者都给时 `archiveDir` 优先。
+
+```yaml
+archiveDir: /mnt/nas/招标存档
+```
+
+`bidding_backup` 的 `sourceDir` 可以省略——默认备份 `archiveDir` 下最近一次运行。
+
 NAS 路径**不写死在插件里**：每次调用 `bidding_crawl` 时用 `backupDir` 传入，或用 `bidding_backup` 指定 `sourceDir` / `destDir`。路径必须是本机已挂载的目录（SMB/NFS/WebDAV 挂载点均可）。
 
 ## 覆盖范围
