@@ -88,6 +88,25 @@
     "note": "按 kw=CT + bidType=7（中标公告）在政采网搜索，需浏览器渲染；每页 20 条，按页翻页"
   },
   {
+    "code": "ccgp-med",
+    "name": "全国（政采影像设备）",
+    "platform": "中国政府采购网（影像设备中标搜索 + 正文匹配）",
+    "home": "http://www.ccgp.gov.cn",
+    "list": {
+      "url": "http://search.ccgp.gov.cn/bxsearch?searchtype=1&page_index={page}&bidSort=0&buyerName=&projectId=&pinMu=0&bidType=7&dbselect=bidx&kw=%E5%BD%B1%E5%83%8F%E8%AE%BE%E5%A4%87&start_time={since}&end_time={until}",
+      "mode": "none",
+      "start": 1,
+      "step": 1
+    },
+    "encoding": "utf-8",
+    "render": "js",
+    "freshPage": true,
+    "noticeKind": "award",
+    "detailPattern": "^https?://www\\.ccgp\\.gov\\.cn/cggg/(dfgg|zygg)/.*\\.htm$",
+    "verified": true,
+    "note": "宽关键词（影像设备）搜中标公告，标题没有 CT 时由 topicScan=content 抓详情正文判断；用于覆盖正文含 CT 的公告"
+  },
+  {
     "code": "chongqing",
     "name": "重庆",
     "platform": "重庆市公共资源交易网（重庆市公共资源交易中心）",
