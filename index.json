@@ -52,12 +52,12 @@
       },
       "versions": [
         {
-          "version": "1.5.0",
-          "publishTimestamp": 1796822610,
+          "version": "1.6.0",
+          "publishTimestamp": 1796822855,
           "source": {
             "type": "git",
             "url": "https://github.com/zhangtao1215/DSH_Plugins",
-            "commit": "a87b7591e4405a890d0b135af18fc1aab8cae86b",
+            "commit": "91e18060405e86d0994cf71c64a509fc054cf66f",
             "path": "dsh-bidding-archive"
           },
           "engines": {
