@@ -38,7 +38,7 @@ bidding_query(runDir: "~/bidding-archive/run-20261202-082551", keyword: "运维"
 | --- | --- | --- |
 | `requestDelayMs` | 1200 | 请求间隔（毫秒） |
 | `maxAttachmentMb` | 100 | 单附件大小上限 |
-| `defaultOutDir` | `~/bidding-archive` | 运行目录根 |
+| `archiveDir` | `~/bidding-archive` | 数据存档根目录；每次运行新建 `run-<时间戳>/` |
 | `chromePath` | 自动 | Chromium/Chrome 路径；PDF 与 JS 页面需要 |
 | `proxy` | 空 | HTTP(S) 代理 |
 | `autoCrawl` | 关闭 | `enabled/time/regions/keyword/topic/pages/maxItems/backupDir` |
