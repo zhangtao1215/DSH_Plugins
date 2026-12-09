@@ -8,8 +8,8 @@
         requestDelayMs: 1200
         # Single attachment size cap.
         maxAttachmentMb: 100
-        # Where run directories are created; empty means ~/bidding-archive.
-        defaultOutDir: ''
+        # 数据存档根目录：每次运行在其下新建 run-<时间戳>/；空 = ~/bidding-archive
+        archiveDir: ''
         # Chromium path; empty means auto-detect (Chrome, Chromium, Edge, Playwright cache).
         chromePath: ''
         # HTTP(S) proxy for outbound requests and Chromium, e.g. http://127.0.0.1:7897.
