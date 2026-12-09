@@ -22,6 +22,7 @@
 | `bidding_job` | 查询进度、列出任务、取消任务 |
 | `bidding_backup` | 复制运行目录到 NAS 并校验 |
 | `bidding_query` | 在归档索引中检索 |
+| `bidding_config` | 查看/设置数据存档路径（持久化到 `~/.dsh/bidding-archive/settings.json`） |
 
 ## 典型用法
 
