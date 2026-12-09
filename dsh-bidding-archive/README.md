@@ -72,6 +72,7 @@ dsh plugin add "git+https://github.com/zhangtao1215/DSH_Plugins.git#<commit>&pat
 | `bidding_job` | 查看/列出/取消后台采集任务 |
 | `bidding_backup` | 把一次运行目录复制到 NAS 挂载点并校验 |
 | `bidding_query` | 在已归档运行的 sqlite 索引里按关键词/地区/日期检索 |
+| `bidding_config` | 查看/设置数据存档路径（写入 `~/.dsh/bidding-archive/settings.json`） |
 
 ### 运行目录结构
 
@@ -119,6 +120,12 @@ autoCrawl:                # 可选内置定时任务（只采中标）
 两个地方可以填：
 
 1. **插件配置**：Plugins → 招投标存档 → 配置 → `archiveDir`（数据存档根目录）。填一次，之后每次采集都会在它下面新建 `run-<时间戳>/`。
+   找不到配置入口时，直接让 Agent 设置：
+
+   ```
+   bidding_config(action: "set", archiveDir: "/mnt/nas/招标存档")
+   bidding_config(action: "get")
+   ```
 2. **单次调用**：`bidding_crawl(archiveDir: "/mnt/nas/招标存档", ...)`；也可以用旧参数 `outDir`，两者都给时 `archiveDir` 优先。
 
 ```yaml
