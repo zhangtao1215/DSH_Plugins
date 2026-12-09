@@ -33,11 +33,12 @@ export const Config = z.object({
     regions: z.array(z.string()).description("地区代码列表，['all'] 表示全部站点。").default(['all']),
     keyword: z.string().description('标题关键词过滤。').default(''),
     topic: z.string().description('主题过滤，默认 ct；none 关闭。').default('ct'),
+    topicScan: z.string().description('title 或 content；content 会抓正文判断。').default('content'),
     pages: z.number().description('每站列表页数。').default(1),
     maxItems: z.number().description('单次最多存档条数。').default(20),
     backupDir: z.string().description('定时任务备份的 NAS 路径；留空不备份。').default(''),
     outDir: z.string().description('定时任务的存档根目录；留空用 archiveDir。').default(''),
-  }).description('可选的每日定时任务。').default({ enabled: false, time: '08:30', regions: ['all'], keyword: '', topic: 'ct', pages: 1, maxItems: 20, backupDir: '', outDir: '' }),
+  }).description('可选的每日定时任务。').default({ enabled: false, time: '08:30', regions: ['all'], keyword: '', topic: 'ct', topicScan: 'content', pages: 1, maxItems: 20, backupDir: '', outDir: '' }),
 })
 
 const DEFAULT_SETTINGS = {
@@ -157,7 +158,12 @@ export function apply(ctx, config) {
           keyword: { type: 'string', description: 'Keep notices whose title contains every space-separated word, e.g. "污水处理 运维".' },
           topic: {
             type: 'string',
-            description: 'Topic filter on the notice title. Default "ct" keeps medical CT (computed tomography) equipment notices; "none" disables it; any other word is matched literally.',
+            description: 'Topic filter. Default "ct" keeps medical CT (computed tomography) notices; "none" disables it; any other word is matched literally.',
+          },
+          topicScan: {
+            type: 'string',
+            enum: ['title', 'content'],
+            description: 'content (default): when the title lacks the topic, fetch the notice body and keep it if the body mentions it; title: title-only matching (faster).',
           },
           since: { type: 'string', description: 'Earliest publish date YYYY-MM-DD; notices without a parsed date are kept.' },
           until: { type: 'string', description: 'Latest publish date YYYY-MM-DD.' },
@@ -227,6 +233,7 @@ export function apply(ctx, config) {
             regions: args.regions?.length ? args.regions : ['all'],
             keyword: args.keyword || '',
             topic: args.topic || 'ct',
+            topicScan: args.topicScan || 'content',
             since: args.since || '',
             until: args.until || '',
             pages: args.pages ?? 1,
@@ -475,6 +482,7 @@ export function apply(ctx, config) {
           return probe({
             regions: args.regions?.length ? args.regions : ['all'],
             topic: args.topic || 'ct',
+            topicScan: args.topicScan || 'content',
             chromePath: settings.chromePath,
             proxy: settings.proxy,
             requestDelayMs: settings.requestDelayMs,
@@ -505,6 +513,7 @@ export function apply(ctx, config) {
               regions: auto.regions?.length ? auto.regions : ['all'],
               keyword: auto.keyword || '',
               topic: auto.topic || 'ct',
+              topicScan: auto.topicScan || 'content',
               pages: auto.pages ?? 1,
               maxItems: auto.maxItems ?? 20,
               outDir: auto.outDir || outRootDefault,
