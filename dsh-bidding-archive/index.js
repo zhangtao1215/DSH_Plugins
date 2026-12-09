@@ -16,7 +16,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
 
-export const inject = ['tools']
+export const inject = ['tools', 'webServer']
 
 /** Settings exposed by the plugin manager (Plugins → 招投标存档 → 配置). */
 export const Config = z.object({
@@ -106,6 +106,32 @@ export function apply(ctx, config) {
 
   ctx.effect(() => {
     const disposers = []
+
+    // Visual configuration panel backend: the bundle page's client half reads
+    // and writes the archive path through this same-origin route.
+    disposers.push(ctx.webServer.register({
+      kind: 'exact',
+      path: '/bidding-archive/config',
+      resource: async (request) => {
+        if (request.method === 'GET' || request.method === 'HEAD') {
+          const state = await readState()
+          return Response.json({ archiveDir: await archiveRootFor(settings.archiveDir || settings.defaultOutDir), source: state.archiveDir || 'default' })
+        }
+        if (request.method === 'POST') {
+          let body
+          try {
+            body = await request.json()
+          } catch {
+            return Response.json({ ok: false, error: 'invalid JSON' }, { status: 400 })
+          }
+          const target = String(body?.archiveDir ?? '').trim()
+          if (!target) return Response.json({ ok: false, error: 'archiveDir is empty' }, { status: 400 })
+          await writeState({ archiveDir: target })
+          return Response.json({ ok: true, archiveDir: target })
+        }
+        return new Response('method not allowed', { status: 405 })
+      },
+    }))
 
     disposers.push(
       ctx.tools.register(defineTool({
