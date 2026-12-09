@@ -1,15 +1,17 @@
 {
   "name": "dsh-bidding-archive",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "DeepSeek Harness plugin: award-only (中标/成交/结果) crawler for province procurement platforms; archives raw HTML + PDF + attachments, indexes runs in xlsx/csv/sqlite, and backs them up to a NAS path.",
   "type": "module",
   "main": "index.js",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
+    "client.js",
     "src",
     "locale",
     "docs",
@@ -21,6 +23,13 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
     }
   },
   "peerDependencies": {
