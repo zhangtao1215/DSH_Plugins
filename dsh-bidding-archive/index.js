@@ -5,6 +5,7 @@
  * tender (招标/采购) notices are never collected or archived.
  */
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import z from '@deepseek-ai/schemastery'
 import { crawl, defaultOutDir, probe, resolveSites, VERSION } from './src/crawl.js'
 import { backupRun, latestRun } from './src/backup.js'
 import { queryIndex } from './src/db.js'
@@ -14,6 +15,31 @@ import { localDateString } from './src/util.js'
 
 export const inject = ['tools']
 
+/** Settings exposed by the plugin manager (Plugins → 招投标存档 → 配置). */
+export const Config = z.object({
+  archiveDir: z.string()
+    .description('数据存档根目录。每次运行会在其下新建 run-<时间戳>/；留空则用 ~/bidding-archive。')
+    .default(''),
+  defaultOutDir: z.string()
+    .description('兼容旧配置名；archiveDir 为空时回退到这里。')
+    .default(''),
+  requestDelayMs: z.number().description('请求间隔（毫秒），越大越礼貌。').default(1200),
+  maxAttachmentMb: z.number().description('单个附件大小上限（MB）。').default(100),
+  chromePath: z.string().description('Chrome/Chromium 路径；留空自动探测。').default(''),
+  proxy: z.string().description('出站代理，如 http://127.0.0.1:7897；留空直连。').default(''),
+  autoCrawl: z.object({
+    enabled: z.boolean().description('启用每日定时采集中标数据。').default(false),
+    time: z.string().description('本地时间 HH:MM。').default('08:30'),
+    regions: z.array(z.string()).description("地区代码列表，['all'] 表示全部站点。").default(['all']),
+    keyword: z.string().description('标题关键词过滤。').default(''),
+    topic: z.string().description('主题过滤，默认 ct；none 关闭。').default('ct'),
+    pages: z.number().description('每站列表页数。').default(1),
+    maxItems: z.number().description('单次最多存档条数。').default(20),
+    backupDir: z.string().description('定时任务备份的 NAS 路径；留空不备份。').default(''),
+    outDir: z.string().description('定时任务的存档根目录；留空用 archiveDir。').default(''),
+  }).description('可选的每日定时任务。').default({ enabled: false, time: '08:30', regions: ['all'], keyword: '', topic: 'ct', pages: 1, maxItems: 20, backupDir: '', outDir: '' }),
+})
+
 const DEFAULT_SETTINGS = {
   chromePath: '',
   proxy: '',
@@ -22,13 +48,14 @@ const DEFAULT_SETTINGS = {
   navTimeoutMs: 30000,
   settleMs: 900,
   maxAttachmentMb: 100,
+  archiveDir: '',
   defaultOutDir: '',
   autoCrawl: null,
 }
 
 function settingsOf(config) {
   const merged = { ...DEFAULT_SETTINGS, ...(config || {}) }
-  merged.autoCrawl = config?.autoCrawl ?? null
+  merged.autoCrawl = config?.autoCrawl?.enabled === true ? config.autoCrawl : null
   return merged
 }
 
@@ -48,7 +75,7 @@ function progressLabel(event) {
 
 export function apply(ctx, config) {
   const settings = settingsOf(config)
-  const outRootDefault = settings.defaultOutDir || defaultOutDir()
+  const outRootDefault = settings.archiveDir || settings.defaultOutDir || defaultOutDir()
 
   ctx.effect(() => {
     const disposers = []
@@ -136,7 +163,8 @@ export function apply(ctx, config) {
           until: { type: 'string', description: 'Latest publish date YYYY-MM-DD.' },
           pages: { type: 'integer', description: 'List pages to read per region (1-20, default 1).' },
           maxItems: { type: 'integer', description: 'Maximum notices to archive in this run (default 20, max 500).' },
-          outDir: { type: 'string', description: 'Parent directory for this run; defaults to ~/bidding-archive (or the plugin defaultOutDir).' },
+          archiveDir: { type: 'string', description: '数据存档根目录（本次运行）；留空用插件配置 archiveDir。会在其下新建 run-<时间戳>/。' },
+          outDir: { type: 'string', description: '同 archiveDir（兼容旧参数）；两者都给时 archiveDir 优先。' },
           pdf: { type: 'boolean', description: 'Render a single-page PDF of each notice (default true; needs Chrome/Chromium).' },
           attachments: { type: 'boolean', description: 'Download notice attachments (default true).' },
           screenshot: { type: 'boolean', description: 'Also save a full-page PNG screenshot (default false).' },
@@ -203,7 +231,7 @@ export function apply(ctx, config) {
             until: args.until || '',
             pages: args.pages ?? 1,
             maxItems: args.maxItems ?? 20,
-            outDir: args.outDir || outRootDefault,
+            outDir: args.archiveDir || args.outDir || outRootDefault,
             pdf: args.pdf !== false,
             attachments: args.attachments !== false,
             screenshot: args.screenshot === true,
@@ -251,7 +279,7 @@ export function apply(ctx, config) {
             failed: result.stats.failed,
             attachments: result.stats.attachments,
             warnings: result.warnings,
-            backup: result.backup,
+            ...(result.backup ? { backup: result.backup } : {}),
             items: result.items,
             sites: result.sites,
           }
@@ -320,7 +348,7 @@ export function apply(ctx, config) {
           'Copy a finished run directory to a NAS path that is already mounted on this machine, then verify file counts, '
           + 'sizes and (optionally) sha256 hashes. Writes BACKUP.json at the destination.',
         parameters: {
-          sourceDir: { type: 'string', description: 'Run directory produced by bidding_crawl (contains manifest.json).' },
+          sourceDir: { type: 'string', description: '要备份的运行目录；留空则用 archiveDir 下最近一次运行。' },
           destDir: { type: 'string', description: 'Destination root on the NAS, e.g. /mnt/nas/招标存档.' },
           deepVerify: { type: 'boolean', description: 'Compare sha256 of every file; slower on network shares (default false).' },
           move: { type: 'boolean', description: 'Delete the local run after a verified backup (default false).' },
@@ -350,9 +378,10 @@ export function apply(ctx, config) {
         },
         timeoutMs: 30 * 60 * 1000,
         async execute(args) {
-          if (!args.sourceDir || !args.destDir) throw new Error('sourceDir and destDir are required')
+          const source = args.sourceDir || (await latestRun(outRootDefault))
+          if (!source || !args.destDir) throw new Error('destDir is required (and sourceDir, or at least one run under archiveDir)')
           return backupRun({
-            sourceDir: args.sourceDir,
+            sourceDir: source,
             destDir: args.destDir,
             deepVerify: args.deepVerify === true,
             move: args.move === true,
