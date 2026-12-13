@@ -490,8 +490,9 @@ export async function probe(options = {}) {
           const retry = await fetchListPage({ ...site, render: 'js' }, url, options, browser)
           if (retry.anchors) items = rowsFromBrowser(retry.anchors, site, url)
         }
+        const awardOnly = (options.scope ?? 'award') === 'award'
         let fromAwardChannel = site.noticeKind === 'award'
-        if (!fromAwardChannel) {
+        if (awardOnly && !fromAwardChannel) {
           const awardUrl = discoverAwardUrl(pageData, url, site)
           if (awardUrl && awardUrl !== url) {
             try {
@@ -511,10 +512,12 @@ export async function probe(options = {}) {
             }
           }
         }
-        items = items.filter((item) => isAwardNotice(item.title, {
-          fromAwardChannel,
-          topic: options.topic ?? 'ct',
-        }))
+        if (awardOnly) {
+          items = items.filter((item) => isAwardNotice(item.title, {
+            fromAwardChannel,
+            topic: options.topic ?? 'ct',
+          }))
+        }
         entry.items = items.length
         entry.ok = items.length > 0
         entry.sample = items.slice(0, 3).map((item) => ({ title: item.title.slice(0, 60), url: item.url, date: item.publishDate }))
