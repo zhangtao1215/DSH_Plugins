@@ -425,21 +425,21 @@
     "platform": "吉林省公共资源交易中心",
     "home": "https://www.ggzyzx.jl.gov.cn/",
     "list": {
-      "url": "https://www.ggzyzx.jl.gov.cn/jyxx/zfcg/zbgg/",
-      "mode": "none",
-      "note": "JSON: pageNo={page}&pageSize=10"
+      "url": "https://www.ggzyzx.jl.gov.cn/jyxx/zfcg/?id=69311",
+      "mode": "none"
     },
     "encoding": "utf-8",
     "render": "js",
-    "detailPattern": "^https?://www\\.ggzyzx\\.jl\\.gov\\.cn/jyxx/zfcg/zbgg/\\d+/t\\d+_\\d+\\.html$",
+    "detailPattern": "^https?://www\\.ggzyzx\\.jl\\.gov\\.cn/jyxx/.*/t\\d+_\\d+\\.html$",
     "verified": true,
-    "note": "发现 JSON 接口：https://haiyun.jl.gov.cn/irs/front/search；列表页静态 HTML 只有空壳（#jyUl 标签页与 #jyul 结果区都由 JS 生成）；数据走 POST https://haiyun.jl.gov.cn/irs/front/search（IRS 智能检索，JSON body，code=1892dd01822 / dataTypeId=501 / pageNo 分页）。实测 total=34128、pageCount=3413；标题含 <font color=#0066FF> 高亮标签需清洗。（接口按 dataTypeId=501 返回多频道混合结果，本页 10 条中仅 8 条属 /zfcg/zbgg/，需按 url 路径二次过滤） 检索接口跨域在 haiyun.jl.gov.cn，需带 Referer；频道过滤可传 customFilter.properties channel_id。 [样本1详情实测 200 / 68706B]；分页：JSON: pageNo={page}&pageSize=10",
+    "note": "改用中标公告频道 ?id=69311（政采中标结果），浏览器渲染列表",
     "probe": {
       "httpStatus": 200,
       "bytes": 62223,
       "samples": 5,
       "detailStatus": ""
-    }
+    },
+    "noticeKind": "award"
   },
   {
     "code": "liaoning",
@@ -492,20 +492,33 @@
     "home": "https://ggzyjy.nmg.gov.cn/",
     "list": {
       "url": "https://ggzyjy.nmg.gov.cn/jyxx/jyxxss/",
-      "mode": "none",
-      "note": "JSON: pageNum={page}（pageSize 可调）"
+      "mode": "api",
+      "api": {
+        "url": "https://ggzyjy.nmg.gov.cn/trssearch/openSearch/searchPublishResource?pageSize={size}&pageNum={page}&noticeTypeName=%E4%B8%AD%E6%A0%87%E7%BB%93%E6%9E%9C%E5%85%AC%E5%91%8A&transactionTypeName=%E5%B7%A5%E7%A8%8B%E5%BB%BA%E8%AE%BE",
+        "method": "GET",
+        "pageStart": 1,
+        "size": 10,
+        "listPath": "data.data",
+        "fields": {
+          "title": "noticeName",
+          "date": "docpubtime",
+          "id": "sourceDataKey"
+        },
+        "detailUrl": "https://ggzyjy.nmg.gov.cn/jyxx/index_24.html?id={id}"
+      }
     },
     "encoding": "utf-8",
-    "render": "js",
+    "render": "api",
     "detailPattern": "^https?://ggzyjy\\.nmg\\.gov\\.cn/jyxx/index_\\d+\\.html$",
     "verified": true,
-    "note": "发现 JSON 接口：https://ggzyjy.nmg.gov.cn/trssearch/openSearch/searchPublishResource；列表页 /jyxx/jyxxss/ 把结果区做成 iframe（/searchapp-iframe-zzq/#/，Vue SPA），静态 HTML 里没有公告；数据走 GET /trssearch/openSearch/searchPublishResource。实测 total=64888（noticeTypeName=招标公告 & transactionTypeName=工程建设）；注意 noticeTypeName=招标公告 的结果里仍会混入标题为“变更公告”的记录，需按标题二次过滤；详情页按 sourceDataKey 拼 /jyxx/index_24.html?id=（非工程建设为 index_39.html，盟市站另有 /msym/{站}/jyxx_xxxx/index_2xx.html?id=）。 [样本1详情实测 200 / 62895B]；分页：JSON: pageNum={page}（pageSize 可调）",
+    "note": "接口：/trssearch/openSearch/searchPublishResource（中标结果公告+工程建设），详情 index_24.html?id=sourceDataKey",
     "probe": {
       "httpStatus": 200,
       "bytes": 38316,
       "samples": 5,
       "detailStatus": ""
-    }
+    },
+    "noticeKind": "award"
   },
   {
     "code": "ningxia",
