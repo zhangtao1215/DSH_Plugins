@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "StudyMate 转知微课程",
+    "description": "把一个 StudyMate 课程转成知微课程：每个 StudyMate 节点写成一章（1 篇课时文章 + 章节测验）。文章开头带 StudyMate 进度卡，开放题与解析写进文章，客观题写进章节测验；章节没有客观题时用模型按学习内容自动出题。在对话里调用 studymate_to_zhiwei，输入 StudyMate 课程名和知微课程写入链接（如 /books/<栏目slug>/learn）。默认直接发布课时，需要本机完整的知微 API Token；会修改知微课程的章节、课时与测验，先用 dryRun=true 预览。"
+  }
+}

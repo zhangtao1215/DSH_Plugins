@@ -1,0 +1,24 @@
+# Bundle wiring for dsh plugin add / Plugin Manager local or registry installs.
+# The plugin works without configuration when StudyMate and PersonalWeb sit at
+# their default locations (~/StudyMate and ~/PrivateProject/PersonalWeb).
+- insert:
+    - id: studymate-zhiwei
+      name: dsh-studymate-zhiwei
+      config:
+        # StudyMate learning workspace; empty reads ~/.dsh/studymate-config.yaml.
+        studymateWorkspace: ''
+        # Local zhiwei site origin. The host in the supplied link only identifies
+        # the section/category; write requests go here.
+        zhiweiBaseUrl: 'http://127.0.0.1:3000'
+        # PersonalWeb checkout; empty uses ZHIWEI_PERSONALWEB_DIR then ~/PrivateProject/PersonalWeb.
+        personalwebDir: ''
+        # Full API token file; empty reads API_TOKEN from PersonalWeb/.env.local.
+        zhiweiApiTokenFile: ''
+        # node executable for the local sync fallback; empty auto-detects.
+        nodePath: ''
+        # Number of generated single-choice questions per chapter without one.
+        questionCount: 3
+        # Optional LLM overrides for question generation.
+        llmProvider: ''
+        llmModel: ''
+        httpTimeoutMs: 30000
