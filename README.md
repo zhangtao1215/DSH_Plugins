@@ -7,6 +7,7 @@
 | 插件 | 索引源（单插件） | 说明 |
 | --- | --- | --- |
 | `dsh-bidding-archive` | `https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/dsh-bidding-archive/index.json` | 31 省招投标公告采集，原文 HTML/PDF/附件存档 + xlsx/csv/sqlite + NAS 备份 |
+| `dsh-studymate-zhiwei` | `https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/dsh-studymate-zhiwei/index.json` | 把 StudyMate 课程转成知微课程章节（课时文章 + 章节测验），带学习进度卡，章节缺题时自动出题 |
 
 汇总索引（所有插件一个地址）：
 
