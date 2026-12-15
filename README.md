@@ -4,16 +4,18 @@
 
 ## 插件列表
 
-| 插件 | 索引源（单插件） | 说明 |
+| 插件 | 索引源 | 说明 |
 | --- | --- | --- |
-| `dsh-bidding-archive` | `https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/dsh-bidding-archive/index.json` | 31 省招投标公告采集，原文 HTML/PDF/附件存档 + xlsx/csv/sqlite + NAS 备份 |
+| `dsh-bidding-archive` | `https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/dsh-bidding-archive/index.json`（兼容旧地址，含全部插件） | 31 省招投标公告采集，原文 HTML/PDF/附件存档 + xlsx/csv/sqlite + NAS 备份 |
 | `dsh-studymate-zhiwei` | `https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/dsh-studymate-zhiwei/index.json` | 把 StudyMate 课程转成知微课程章节（课时文章 + 章节测验），带学习进度卡，章节缺题时自动出题 |
 
-汇总索引（所有插件一个地址）：
+汇总索引（所有插件一个地址，推荐新用户使用）：
 
 ```
 https://raw.githubusercontent.com/zhangtao1215/DSH_Plugins/main/index.json
 ```
+
+> 旧地址 `dsh-bidding-archive/index.json` 仍可用，并已改为同样汇总全部插件，方便已经添加过它的用户直接看到新插件。
 
 ## 安装
 
