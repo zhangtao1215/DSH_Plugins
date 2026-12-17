@@ -106,6 +106,19 @@
       },
       "versions": [
         {
+          "version": "1.1.0",
+          "publishTimestamp": 1797519325,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/zhangtao1215/DSH_Plugins",
+            "commit": "13a2630785735d3503ed947197f783a395204793",
+            "path": "dsh-studymate-zhiwei"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+          }
+        },
+        {
           "version": "1.0.0",
           "publishTimestamp": 1797267255,
           "source": {
