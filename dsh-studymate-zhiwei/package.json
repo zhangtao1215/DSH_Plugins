@@ -1,7 +1,7 @@
 {
   "name": "dsh-studymate-zhiwei",
-  "version": "1.0.0",
-  "description": "DeepSeek Harness plugin: convert a StudyMate course into zhiwei course chapters (one lesson article plus chapter quiz per node), carrying over learning progress and practice questions, generating missing questions from chapter content.",
+  "version": "1.1.0",
+  "description": "DeepSeek Harness plugin: convert a StudyMate course into zhiwei course articles under a chosen section/category/topic, auto-create one chapter per node, and generate chapter quizzes covering the learning content (with answers and explanations).",
   "type": "module",
   "main": "index.js",
   "exports": {

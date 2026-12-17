@@ -75,39 +75,6 @@ export async function resolveApiToken(config = {}) {
   );
 }
 
-/** Parse a zhiwei course learning link or admin course link. */
-export function parseZhiweiLink(input) {
-  let url;
-  try {
-    url = new URL(String(input ?? '').trim());
-  } catch {
-    throw new Error('zhiweiUrl 不是合法的链接');
-  }
-  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new Error('zhiweiUrl 只支持 http:// 或 https://');
-  }
-  const segments = url.pathname.split('/').filter(Boolean).map((part) => decodeURIComponent(part));
-  const learnIndex = segments.lastIndexOf('learn');
-  if (learnIndex >= 2) {
-    return {
-      section: segments[learnIndex - 2],
-      categorySlug: segments[learnIndex - 1],
-      topicId: null,
-    };
-  }
-  const adminCourse = /^\/admin\/courses\/(\d+)(?:\/|$)/.exec(url.pathname);
-  if (adminCourse) {
-    return { section: null, categorySlug: null, topicId: Number(adminCourse[1]) };
-  }
-  const learnCourse = /^\/learn\/(\d+)(?:\/|$)/.exec(url.pathname);
-  if (learnCourse) {
-    return { section: null, categorySlug: null, topicId: Number(learnCourse[1]) };
-  }
-  throw new Error(
-    '无法识别知微课程链接：期望栏目学习页（/books/<栏目slug>/learn）或课程页（/learn/<topicId>、/admin/courses/<topicId>）',
-  );
-}
-
 export class ZhiweiClient {
   constructor({ baseUrl, token = '', timeoutMs = 30_000 }) {
     let parsed;
@@ -206,41 +173,88 @@ export class ZhiweiClient {
   }
 }
 
-/** Resolve the category and course name a link points at. */
-export async function resolveZhiweiTarget(client, link, courseName) {
+const SECTION_TITLES = {
+  books: '行远自迩',
+  tracking: '彰往察来',
+  papers: '沿波讨源',
+  clinical: '辨影探微',
+  notes: '杂谈',
+};
+
+/** Accept a section slug or its display title (for example books / 行远自迩). */
+function resolveSectionSlug(input, categories) {
+  const raw = String(input ?? '').trim();
+  if (raw === '') {
+    return null;
+  }
+  const lower = raw.toLowerCase();
+  for (const [slug, title] of Object.entries(SECTION_TITLES)) {
+    if (lower === slug || raw === title) {
+      return slug;
+    }
+  }
+  // Tolerate labels such as "行远自迩（books）".
+  for (const [slug, title] of Object.entries(SECTION_TITLES)) {
+    if (raw.includes(title) || new RegExp(`(^|[^a-z])${slug}([^a-z]|$)`, 'i').test(raw)) {
+      return slug;
+    }
+  }
+  const known = new Set(categories.map((category) => category.section));
+  return known.has(raw) ? raw : null;
+}
+
+/**
+ * Resolve the target course article location from the three choices the user
+ * makes in zhiwei: section (板块), category (栏目) and topic (专题). Only the
+ * books section supports course-type articles; a missing topic is created by
+ * the sync service when a normal (non-dry-run) sync runs.
+ */
+export async function resolveZhiweiTarget(client, { section, category, topic } = {}) {
   const { items: categories } = await client.listCategories();
-  const wantedName = String(courseName ?? '').trim();
-  if (link.categorySlug) {
-    const category =
-      categories.find(
-        (item) =>
-          item.slug === link.categorySlug
-          && (link.section === null || item.section === link.section),
-      ) ?? categories.find((item) => item.slug === link.categorySlug);
-    if (!category) {
-      throw new Error(`知微里找不到栏目：${link.categorySlug}`);
-    }
-    if (category.section !== 'books') {
-      throw new Error(`栏目「${category.name}」不在 books 板块，知微只允许在 books 板块写课程`);
-    }
-    return { category, courseName: wantedName };
+  const sectionSlug = resolveSectionSlug(section, categories);
+  if (!sectionSlug) {
+    const available = categories
+      .map((item) => item.section)
+      .filter((value, index, list) => list.indexOf(value) === index)
+      .map((slug) => `${SECTION_TITLES[slug] ?? slug}（${slug}）`)
+      .join('、');
+    throw new Error(`无法识别知微板块「${String(section ?? '').trim()}」。可用板块：${available}`);
+  }
+  if (sectionSlug !== 'books') {
+    throw new Error(
+      `知微的课程类文章只能写在「${SECTION_TITLES.books}」（books）板块，不能写到「${SECTION_TITLES[sectionSlug] ?? sectionSlug}」`,
+    );
   }
 
-  const { items: topics } = await client.listTopics();
-  const topic = topics.find((item) => item.id === link.topicId);
-  if (!topic) {
-    throw new Error(`知微里找不到专题：${link.topicId}`);
+  const wantedCategory = String(category ?? '').trim();
+  if (wantedCategory === '') {
+    throw new Error('需要提供知微栏目');
   }
-  const category = categories.find((item) => item.id === topic.categoryId);
-  if (!category) {
-    throw new Error(`专题「${topic.name}」所属栏目不存在`);
+  const inSection = categories.filter((item) => item.section === sectionSlug);
+  const lowerCategory = wantedCategory.toLowerCase();
+  const matched =
+    inSection.find((item) => item.slug === wantedCategory || item.name === wantedCategory)
+    ?? inSection.find(
+      (item) =>
+        item.slug.toLowerCase() === lowerCategory
+        || item.name.toLowerCase() === lowerCategory,
+    );
+  if (!matched) {
+    const available = inSection.map((item) => `${item.name}（${item.slug}）`).join('、') || '无';
+    throw new Error(
+      `「${SECTION_TITLES[sectionSlug]}」板块下找不到栏目「${wantedCategory}」。可用栏目：${available}`,
+    );
   }
-  if (category.section !== 'books') {
-    throw new Error(`栏目「${category.name}」不在 books 板块，知微只允许在 books 板块写课程`);
+
+  const courseName = String(topic ?? '').trim();
+  if (courseName === '') {
+    throw new Error('需要提供知微专题名');
   }
-  // The link names the exact target topic, so the StudyMate course does not
-  // need to share its title; `wantedName` is only used for category links.
-  return { category, courseName: topic.name };
+  return {
+    category: matched,
+    courseName,
+    section: { slug: sectionSlug, name: SECTION_TITLES[sectionSlug] },
+  };
 }
 
 function nodeCandidates(config) {

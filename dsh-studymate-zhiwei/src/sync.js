@@ -1,13 +1,12 @@
 import path from 'node:path';
 import { buildArticleMarkdown, convertLessonBody } from './convert.js';
-import { generateQuestions, resolveQuestionModel } from './questions.js';
+import { generateCoveringQuestions, resolveQuestionModel } from './questions.js';
 import {
   loadSubjectByName,
   normalizeQuiz,
   resolveWorkspace,
 } from './studymate.js';
 import {
-  parseZhiweiLink,
   resolveApiToken,
   resolvePersonalwebDir,
   resolveZhiweiTarget,
@@ -64,6 +63,48 @@ function summarizeProgress(nodes) {
   return summary;
 }
 
+/** Headings that describe the chapter content; self-test headings do not. */
+function extractSectionHeadings(body) {
+  const headings = [];
+  for (const line of String(body ?? '').split(/\r?\n/)) {
+    const match = /^#{2,3}\s+(.+?)\s*$/.exec(line);
+    if (!match) {
+      continue;
+    }
+    const heading = match[1].trim();
+    if (heading === '' || /^(本讲|本章|本节)?\s*(自测|测验|练习|答案)/.test(heading)) {
+      continue;
+    }
+    if (!headings.includes(heading)) {
+      headings.push(heading);
+    }
+  }
+  return headings;
+}
+
+/** Key knowledge points the generated quiz must cover. */
+function coveragePlan(node) {
+  const headings = extractSectionHeadings(node.lesson?.body);
+  const concepts = node.concepts.map((item) => String(item).trim()).filter(Boolean);
+  const targets = concepts.length > 0 ? concepts.slice(0, 12) : headings.slice(0, 8);
+  return {
+    targets: targets.length > 0 ? targets : ['本章核心内容'],
+    headings,
+  };
+}
+
+/**
+ * Auto question count grows with the chapter's concepts and sections. The
+ * requested set is clamped to 3-8; coverage supplements may still extend it
+ * up to the zhiwei limit of 10. A positive `questionCount` config acts as a
+ * floor.
+ */
+function desiredGeneratedCount(plan, configured) {
+  const auto = Math.max(3, plan.targets.length, Math.ceil(plan.headings.length * 0.5));
+  const floor = Number(configured) > 0 ? Math.trunc(Number(configured)) : 0;
+  return Math.min(Math.max(auto, floor), 8);
+}
+
 /**
  * Convert one StudyMate subject into zhiwei course chapters and sync it.
  * Everything that can fail (reading, conversion, LLM question generation) is
@@ -74,20 +115,28 @@ export async function syncStudyMateCourse({ ctx, config = {}, args = {} }) {
   if (courseName === '') {
     throw new Error('需要提供 StudyMate 课程名');
   }
-  const zhiweiUrl = String(args.zhiweiUrl ?? '').trim();
-  if (zhiweiUrl === '') {
-    throw new Error('需要提供知微课程写入链接');
+  const section = String(args.section ?? '').trim();
+  if (section === '') {
+    throw new Error('需要提供知微板块（例如 行远自迩 / books）');
+  }
+  const category = String(args.category ?? '').trim();
+  if (category === '') {
+    throw new Error('需要提供知微栏目（例如 架构成长）');
+  }
+  const topic = String(args.topic ?? '').trim();
+  if (topic === '') {
+    throw new Error('需要提供知微专题名');
   }
   const dryRun = args.dryRun === true;
   const publish = args.publish !== false;
   const warnings = [];
   const generatedChapters = [];
+  let generatedTotal = 0;
 
   const workspace = resolveWorkspace(config.studymateWorkspace);
   const subject = await loadSubjectByName(workspace, courseName);
   warnings.push(...subject.warnings);
 
-  const link = parseZhiweiLink(zhiweiUrl);
   const personalwebDir = resolvePersonalwebDir(config);
   let token = '';
   let tokenProblem = null;
@@ -103,7 +152,7 @@ export async function syncStudyMateCourse({ ctx, config = {}, args = {} }) {
     token,
     timeoutMs: Math.max(1_000, Number(config.httpTimeoutMs) || 30_000),
   });
-  const target = await resolveZhiweiTarget(client, link, subject.name);
+  const target = await resolveZhiweiTarget(client, { section, category, topic });
 
   let llm = null;
   let llmModel = null;
@@ -155,31 +204,46 @@ export async function syncStudyMateCourse({ ctx, config = {}, args = {} }) {
       warnings.push(`节点「${node.title}」没有课件文件，文章已按大纲字段生成`);
     }
 
-    let objectives = quiz.objectives.slice();
-    let generated = false;
-    if (objectives.length === 0) {
-      const model = await ensureModel();
-      generated = true;
-      generatedChapters.push(node.title);
-      objectives = await generateQuestions({
-        llm,
-        provider: model.provider,
-        model: model.model,
-        node,
-        count: Number(config.questionCount) || 3,
-      });
+    const plan = coveragePlan(node);
+    const sourceObjectives = quiz.objectives.slice();
+    const desired = desiredGeneratedCount(plan, config.questionCount);
+    const model = await ensureModel();
+    const coverage = await generateCoveringQuestions({
+      llm,
+      provider: model.provider,
+      model: model.model,
+      node,
+      count: desired,
+      maxTotalCount: 10,
+      coverageTargets: plan.targets,
+      sectionHeadings: plan.headings,
+      existingStems: sourceObjectives.map((question) => question.q),
+    });
+    const generatedQuestions = coverage.questions;
+    if (coverage.supplementError) {
+      warnings.push(`章节「${title}」补充出题失败：${coverage.supplementError}`);
     }
+    if (coverage.missing.length > 0) {
+      warnings.push(`章节「${title}」自动题目未覆盖：${coverage.missing.join('、')}`);
+    }
+    if (generatedQuestions.length === 0) {
+      warnings.push(`章节「${title}」没有生成任何可用的章节测验题`);
+    }
+    generatedChapters.push(title);
+    generatedTotal += generatedQuestions.length;
 
-    const quizQuestions = objectives
+    // The generated coverage questions lead the chapter quiz; StudyMate's own
+    // objective questions fill the remaining room (zhiwei allows 10 per
+    // chapter). All original questions stay visible in the article.
+    const quizPool = [...generatedQuestions, ...sourceObjectives];
+    const quizQuestions = quizPool
       .slice(0, 10)
-      .map((question) => toZhiweiQuestion(question, warnings, node.title));
-    if (objectives.length > 10) {
-      warnings.push(`章节「${node.title}」超过 10 道客观题，多出的只放在文章解析里`);
-    }
+      .map((question) => toZhiweiQuestion(question, warnings, title));
 
     const enrichedNode = {
       ...node,
-      objectiveQuestions: objectives,
+      sourceObjectives,
+      generatedQuestions,
       openQuestions: quiz.open,
     };
     const article = await buildArticleMarkdown({
@@ -211,7 +275,11 @@ export async function syncStudyMateCourse({ ctx, config = {}, args = {} }) {
       status: node.status,
       progressSource: node.progressStatusSource,
       chapterQuestions: quizQuestions.length,
-      generatedQuestions: generated,
+      studyMateQuestions: sourceObjectives.length,
+      generatedQuestions: generatedQuestions.length > 0,
+      generatedQuestionCount: generatedQuestions.length,
+      coverageTargets: plan.targets.length,
+      coverageCovered: coverage.covered.length,
       openQuestions: quiz.open.length,
       bodyFromCurriculum: !node.lesson,
       action: 'pending',
@@ -252,7 +320,8 @@ export async function syncStudyMateCourse({ ctx, config = {}, args = {} }) {
   let learnUrl = '';
   try {
     if (!(result.dryRun && result.topicCreated)) {
-      learnUrl = `${new URL(zhiweiUrl).origin}/learn/${result.topic.id}`;
+      const publicBase = String(config.zhiweiPublicUrl ?? '').trim() || client.baseUrl;
+      learnUrl = `${publicBase.replace(/\/+$/, '')}/learn/${result.topic.id}`;
     }
   } catch {
     learnUrl = '';
@@ -264,6 +333,7 @@ export async function syncStudyMateCourse({ ctx, config = {}, args = {} }) {
     course: {
       studyMate: { name: subject.name, slug: subject.slug, workspace, nodes: subject.nodes.length },
       zhiwei: {
+        section: target.section,
         category: {
           id: target.category.id,
           slug: target.category.slug,
@@ -288,6 +358,7 @@ export async function syncStudyMateCourse({ ctx, config = {}, args = {} }) {
       lessonsCreated: result.counts?.lessonsCreated ?? 0,
       lessonsUpdated: result.counts?.lessonsUpdated ?? 0,
       lessonsUnchanged: result.counts?.lessonsUnchanged ?? 0,
+      generatedQuestions: generatedTotal,
       questionsCreated: result.counts?.questionsCreated ?? 0,
       questionsUpdated: result.counts?.questionsUpdated ?? 0,
       questionsDeleted: result.counts?.questionsDeleted ?? 0,
@@ -298,8 +369,9 @@ export async function syncStudyMateCourse({ ctx, config = {}, args = {} }) {
     chapters: chapterSummaries,
     warnings,
     notes: [
-      '每个 StudyMate 节点对应知微一章：1 篇课时文章 + 章节测验。',
-      '文章开头带 StudyMate 进度卡；开放题与客观题解析写入文章，客观题同时进入知微章节测验。',
+      '每个 StudyMate 节点对应知微一章：章名 = 节点标题，含 1 篇课时文章 + 章节测验。',
+      '每章都会用当前 DSH 模型按章节学习内容自动生成测试题与答案解析，要求覆盖章节的关键概念/正文小节。',
+      'StudyMate 原有客观题尽量补入章节测验，超出知微 10 题上限的原题与全部开放题写进文章自测区。',
       token ? '已读取知微完整 API Token，用于写入课程内容。' : '未读取到知微完整 API Token，改走本机同步脚本。',
       sync.transport === 'cli'
         ? '知微 HTTP 增量接口尚未生效，本次通过 PersonalWeb 本地同步脚本写入。'

@@ -231,6 +231,26 @@ export function renderProgressCard({ subjectName, node, now = new Date() }) {
   ].join('\n');
 }
 
+export function renderSourceQuestions(objectives) {
+  if (!Array.isArray(objectives) || objectives.length === 0) {
+    return '';
+  }
+  const parts = ['## StudyMate 自测题', ''];
+  objectives.forEach((question, index) => {
+    parts.push(`**${index + 1}. ${question.q}**`, '');
+    question.opts.forEach((option, optionIndex) => {
+      parts.push(`- ${String.fromCharCode(65 + optionIndex)}. ${option}`);
+    });
+    parts.push('');
+    const answer = question.opts[question.ans] ?? '';
+    parts.push(`**答案**：${String.fromCharCode(65 + question.ans)}. ${answer}`, '');
+    if (question.why) {
+      parts.push(`**解析**：${question.why}`, '');
+    }
+  });
+  return parts.join('\n').trim();
+}
+
 export function renderOpenQuestions(openQuestions) {
   if (!Array.isArray(openQuestions) || openQuestions.length === 0) {
     return '';
@@ -300,8 +320,9 @@ export async function buildArticleMarkdown({ subject, node, conversion, now = ne
   const body = node.lesson
     ? conversion.markdown
     : synthesizeBody(node);
+  const sourceQuestions = renderSourceQuestions(node.sourceObjectives);
   const open = renderOpenQuestions(node.openQuestions);
-  const explanations = renderObjectiveExplanations(node.objectiveQuestions);
+  const explanations = renderObjectiveExplanations(node.generatedQuestions);
 
   const parts = [];
   if (goal) {
@@ -310,6 +331,9 @@ export async function buildArticleMarkdown({ subject, node, conversion, now = ne
   parts.push(card, '');
   if (body) {
     parts.push(body, '');
+  }
+  if (sourceQuestions) {
+    parts.push(sourceQuestions, '');
   }
   if (open) {
     parts.push(open, '');

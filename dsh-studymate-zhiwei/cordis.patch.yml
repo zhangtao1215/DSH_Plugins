@@ -7,17 +7,18 @@
       config:
         # StudyMate learning workspace; empty reads ~/.dsh/studymate-config.yaml.
         studymateWorkspace: ''
-        # Local zhiwei site origin. The host in the supplied link only identifies
-        # the section/category; write requests go here.
+        # Local zhiwei site origin used for reading sections/categories and writing.
         zhiweiBaseUrl: 'http://127.0.0.1:3000'
+        # Public site origin for the course link in the result; empty uses zhiweiBaseUrl.
+        zhiweiPublicUrl: ''
         # PersonalWeb checkout; empty uses ZHIWEI_PERSONALWEB_DIR then ~/PrivateProject/PersonalWeb.
         personalwebDir: ''
         # Full API token file; empty reads API_TOKEN from PersonalWeb/.env.local.
         zhiweiApiTokenFile: ''
         # node executable for the local sync fallback; empty auto-detects.
         nodePath: ''
-        # Number of generated single-choice questions per chapter without one.
-        questionCount: 3
+        # Lower bound for auto-generated coverage questions per chapter; 0 = auto.
+        questionCount: 0
         # Optional LLM overrides for question generation.
         llmProvider: ''
         llmModel: ''
